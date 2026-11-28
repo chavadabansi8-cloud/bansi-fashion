@@ -234,46 +234,6 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Role Selector (combined app only) */}
-          {authMode === 'login' && APP_PANEL === 'all' && (
-            <div className="role-selector">
-              <button
-                id="worker-role-btn"
-                type="button"
-                className={`role-option ${role === 'worker' ? 'active' : ''}`}
-                onClick={() => handleRoleChange('worker')}
-              >
-                <UserCheck size={24} className="role-option-icon" style={{ margin: '0 auto 4px', color: role === 'worker' ? 'var(--primary)' : 'var(--text-muted)' }} />
-                Worker Portal
-              </button>
-              <button
-                id="admin-role-btn"
-                type="button"
-                className={`role-option ${role === 'admin' ? 'active' : ''}`}
-                onClick={() => handleRoleChange('admin')}
-              >
-                <ShieldCheck size={24} className="role-option-icon" style={{ margin: '0 auto 4px', color: role === 'admin' ? 'var(--primary)' : 'var(--text-muted)' }} />
-                Admin Portal
-              </button>
-            </div>
-          )}
-
-          {authMode === 'login' && APP_PANEL !== 'all' && (
-            <div className="panel-badge">
-              {isAdminPanel ? (
-                <>
-                  <ShieldCheck size={18} />
-                  Admin Portal
-                </>
-              ) : (
-                <>
-                  <UserCheck size={18} />
-                  Worker Portal
-                </>
-              )}
-            </div>
-          )}
-
           <form id="login-form" onSubmit={handleSubmit}>
             {error && (
               <div className="alert alert-error">
