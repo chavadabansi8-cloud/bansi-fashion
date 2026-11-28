@@ -48,7 +48,7 @@ const Navbar = ({
 
   const isApk = isApkWebView();
 
-  if (isApk) {
+  if (isApk && user?.role !== 'admin') {
     return (
       <nav className="navbar apk-app-bar">
         <div className="navbar-brand">
