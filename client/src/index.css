@@ -4862,16 +4862,7 @@ body.apk-webview .stat-card {
 }
 
 body.apk-webview .desktop-tabs {
-  display: flex !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  overflow-x: auto !important;
-  -webkit-overflow-scrolling: touch;
-  background: #ffffff;
-  border-radius: 14px !important;
-  padding: 0.35rem !important;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
-  margin-bottom: 1rem !important;
+  display: none !important;
 }
 
 body.apk-webview .desktop-tabs .tab.active {

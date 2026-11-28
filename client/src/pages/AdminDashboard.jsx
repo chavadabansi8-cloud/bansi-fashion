@@ -950,19 +950,18 @@ const AdminDashboard = () => {
             {/* Myntra-Style Circular/Squircle Category Story Strip */}
             <div className="myntra-story-strip">
               {[
-                { id: 'today', label: 'Entries', icon: '📋', count: activeEntries.length },
+                { id: 'all', label: 'Entries', icon: '📋', count: allEntries.length },
                 { id: 'filters', label: 'Filters', icon: '🗓️' },
                 { id: 'reports', label: 'Reports', icon: '📊' },
                 { id: 'analytics', label: 'Analytics', icon: '📈' },
                 { id: 'payslips', label: 'Salary', icon: '🧾' },
                 { id: 'upad', label: 'Upad', icon: '💰' },
-                { id: 'workers', label: 'Workers', icon: '👷', count: workers.length },
-                { id: 'all', label: 'All Data', icon: '📚' }
+                { id: 'workers', label: 'Workers', icon: '👷', count: workers.length }
               ].map(cat => (
                 <button
                   key={cat.id}
                   type="button"
-                  className={`myntra-story-item ${activeTab === cat.id ? 'active' : ''}`}
+                  className={`myntra-story-item ${activeTab === cat.id || (cat.id === 'all' && activeTab === 'today') ? 'active' : ''}`}
                   onClick={() => handleTabChange(cat.id)}
                 >
                   <div className="myntra-story-ring">
@@ -1378,8 +1377,9 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Desktop Navigation Tabs */}
-        <div className="tabs desktop-tabs">
+        {/* Desktop Navigation Tabs (Website only — APK uses Myntra Story Circles & Bottom Nav) */}
+        {!isApkWebView() && (
+          <div className="tabs desktop-tabs">
           <button
             id="tab-admin-today"
             className={`tab ${activeTab === 'today' ? 'active' : ''}`}
@@ -1436,7 +1436,8 @@ const AdminDashboard = () => {
           >
             <CheckCircle2 size={15} /> All Entries ({allEntries.length})
           </button>
-        </div>
+          </div>
+        )}
 
         {/* ENTERPRISE VIEWS */}
         {activeTab === 'reports' ? (
@@ -2399,9 +2400,9 @@ const AdminDashboard = () => {
         <nav className="apk-bottom-nav apk-admin-bottom-nav" aria-label="Admin Bottom Navigation">
           <button
             type="button"
-            className={`apk-nav-item ${activeTab === 'today' ? 'active' : ''}`}
+            className={`apk-nav-item ${activeTab === 'all' || activeTab === 'today' ? 'active' : ''}`}
             onClick={() => {
-              handleTabChange('today');
+              handleTabChange('all');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           >
