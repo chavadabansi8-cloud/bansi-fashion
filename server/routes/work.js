@@ -136,10 +136,11 @@ router.get('/my/today', authMiddleware, async (req, res) => {
 // Get all entries for logged-in worker (history) - ultra fast lean query
 router.get('/my/history', authMiddleware, async (req, res) => {
   try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 150, 1), 500);
     const entries = await WorkEntry.find({ worker: req.user._id })
-      .select('-proofImage -proofImage2')
+      .select('-proofImage -proofImage2 -photo -image')
       .sort({ createdAt: -1 })
-      .limit(500)
+      .limit(limit)
       .lean();
     res.json(formatLightweightEntries(entries));
   } catch (error) {

@@ -22,6 +22,11 @@ const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
 
+  // Warm up Render server in background while user enters credentials
+  useState(() => {
+    axios.get(`${API}/health`, { timeout: 15000 }).catch(() => {});
+  });
+
   const handleChange = (e) => {
     const value = e.target.name === 'workerId' ? e.target.value.toUpperCase() : e.target.value;
     setForm(prev => ({ ...prev, [e.target.name]: value }));

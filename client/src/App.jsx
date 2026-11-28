@@ -1,11 +1,13 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import Login from './pages/Login';
-import WorkerDashboard from './pages/WorkerDashboard';
-import AdminDashboard from './pages/AdminDashboard';
-import { APP_PANEL, isAdminPanel, isWorkerPanel, PANEL_HOME } from './config/panel';
+import { APP_PANEL, isAdminPanel, isWorkerPanel } from './config/panel';
 import './index.css';
+
+const Login = lazy(() => import('./pages/Login'));
+const WorkerDashboard = lazy(() => import('./pages/WorkerDashboard'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 const ProtectedRoute = ({ children, requiredRole }) => {
   const { user, loading } = useAuth();
@@ -33,7 +35,8 @@ const AppRoutes = () => {
   const userHome = user?.role === 'admin' ? '/admin' : '/dashboard';
 
   return (
-    <Routes>
+    <Suspense fallback={<div className="loading"><div className="spinner" /></div>}>
+      <Routes>
       <Route
         path="/login"
         element={user ? <Navigate to={userHome} replace /> : <Login />}
@@ -70,7 +73,8 @@ const AppRoutes = () => {
         }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 };
 

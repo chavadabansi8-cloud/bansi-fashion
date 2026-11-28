@@ -119,9 +119,9 @@ const WorkerDashboard = () => {
     }
   };
 
-  const fetchHistory = async () => {
+  const fetchHistory = async (limit = 150) => {
     try {
-      const res = await axios.get(`${API}/work/my/history`, {
+      const res = await axios.get(`${API}/work/my/history?limit=${limit}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = res.data || [];
@@ -132,28 +132,33 @@ const WorkerDashboard = () => {
     }
   };
 
-  const fetchNotices = async () => {
-    try {
-      const res = await axios.get(`${API}/inventory/notices`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      setNotices(res.data || []);
-    } catch {
-      // offline fallback
-    }
-  };
-
   useEffect(() => {
-    const init = async () => {
-      // Show waking banner if no cache (cold start)
-      const hasCache = localStorage.getItem('bf_worker_today') || localStorage.getItem('bf_worker_history');
-      if (!hasCache) setServerWaking(true);
+    let isMounted = true;
+    // Show waking banner only if server actually takes > 2.5s (Render cold start)
+    const wakeTimer = setTimeout(() => {
+      if (isMounted) setServerWaking(true);
+    }, 2500);
 
-      await Promise.all([fetchTodayEntries(), fetchHistory(), fetchNotices()]);
-      setLoading(false);
-      setServerWaking(false);
+    const init = async () => {
+      try {
+        // Load today's entries first so UI responds immediately, then history in parallel
+        await fetchTodayEntries();
+      } finally {
+        clearTimeout(wakeTimer);
+        if (isMounted) {
+          setLoading(false);
+          setServerWaking(false);
+        }
+      }
+      // Load recent history in background without blocking today's view
+      fetchHistory(150);
     };
     init();
+
+    return () => {
+      isMounted = false;
+      clearTimeout(wakeTimer);
+    };
   }, []);
 
   const handleEntryAdded = (newEntry) => {
