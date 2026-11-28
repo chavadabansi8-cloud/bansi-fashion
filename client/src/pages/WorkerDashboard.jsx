@@ -83,6 +83,8 @@ const WorkerDashboard = () => {
     }
   });
   const [serverWaking, setServerWaking] = useState(false);
+  const [fullHistoryLoaded, setFullHistoryLoaded] = useState(false);
+  const [loadingFullHistory, setLoadingFullHistory] = useState(false);
   const [activeTab, setActiveTab] = useState('today');
   const [entriesViewMode, setEntriesViewMode] = useState('table');
   const [reportMonth, setReportMonth] = useState(getIstMonthValue());
@@ -91,7 +93,9 @@ const WorkerDashboard = () => {
   const saveCleanEntriesToCache = (key, entries) => {
     try {
       if (!Array.isArray(entries)) return;
-      const lightweight = entries.map(item => {
+      // Keep max 200 recent entries in localStorage so 6-year history never exceeds storage quota
+      const toCache = entries.length > 200 ? entries.slice(0, 200) : entries;
+      const lightweight = toCache.map(item => {
         if (!item) return item;
         const { proofImage, proofImage2, photo, image, ...rest } = item;
         return {
@@ -120,6 +124,7 @@ const WorkerDashboard = () => {
   };
 
   const fetchHistory = async (limit = 150) => {
+    if (limit === 'all') setLoadingFullHistory(true);
     try {
       const res = await axios.get(`${API}/work/my/history?limit=${limit}`, {
         headers: { Authorization: `Bearer ${token}` }
@@ -127,8 +132,11 @@ const WorkerDashboard = () => {
       const data = res.data || [];
       setHistoryEntries(data);
       saveCleanEntriesToCache('bf_worker_history', data);
+      if (limit === 'all') setFullHistoryLoaded(true);
     } catch {
       if (historyEntries.length === 0) toast.error('Failed to load history');
+    } finally {
+      if (limit === 'all') setLoadingFullHistory(false);
     }
   };
 
@@ -294,9 +302,14 @@ const WorkerDashboard = () => {
           <button
             id="tab-history"
             className={`tab ${activeTab === 'history' ? 'active' : ''}`}
-            onClick={() => setActiveTab('history')}
+            onClick={() => {
+              setActiveTab('history');
+              if (!fullHistoryLoaded && !loadingFullHistory) {
+                fetchHistory('all');
+              }
+            }}
           >
-            <History size={15} /> Work History ({historyEntries.length})
+            <History size={15} /> Work History ({historyEntries.length}{loadingFullHistory ? '...' : ''})
           </button>
         </div>
 

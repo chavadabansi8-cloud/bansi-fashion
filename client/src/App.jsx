@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { APP_PANEL, isAdminPanel, isWorkerPanel } from './config/panel';
+import { isApkWebView } from './utils/platform';
 import './index.css';
 
 const Login = lazy(() => import('./pages/Login'));
@@ -79,6 +80,14 @@ const AppRoutes = () => {
 };
 
 function App() {
+  useEffect(() => {
+    if (isApkWebView()) {
+      document.body.classList.add('apk-webview');
+    } else {
+      document.body.classList.remove('apk-webview');
+    }
+  }, []);
+
   return (
     <AuthProvider>
       <BrowserRouter>

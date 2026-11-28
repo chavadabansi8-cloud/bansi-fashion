@@ -16,6 +16,7 @@ import {
   Package
 } from 'lucide-react';
 import bansiLogo from '../assets/bansi fasion logo.png';
+import { isApkWebView } from '../utils/platform';
 
 const Navbar = ({
   activeTab,
@@ -44,6 +45,44 @@ const Navbar = ({
     }
     setMobileMenuOpen(false);
   };
+
+  const isApk = isApkWebView();
+
+  if (isApk) {
+    return (
+      <nav className="navbar apk-app-bar">
+        <div className="navbar-brand">
+          <img
+            src={bansiLogo}
+            alt="Bansi Fashion Logo"
+            className="navbar-logo apk-app-logo"
+          />
+          <div className="navbar-brand-block">
+            <span className="navbar-brand-text apk-app-title">Bansi Fashion</span>
+            <span className="apk-app-subtitle">
+              <span className="live-status-dot" /> {user?.role === 'admin' ? 'Admin App' : `ID: ${user?.workerId || 'Worker'}`}
+            </span>
+          </div>
+        </div>
+
+        <div className="apk-header-actions">
+          <div className="apk-user-pill" title={user?.name}>
+            <span className="apk-user-avatar-sm">{getInitials(user?.name)}</span>
+            <span className="apk-user-firstname">{(user?.name || 'Worker').split(' ')[0]}</span>
+          </div>
+          <button
+            type="button"
+            className="apk-logout-icon-btn"
+            onClick={handleLogout}
+            aria-label="Logout"
+            title="Logout"
+          >
+            <LogOut size={18} />
+          </button>
+        </div>
+      </nav>
+    );
+  }
 
   return (
     <>

@@ -133,15 +133,24 @@ router.get('/my/today', authMiddleware, async (req, res) => {
   }
 });
 
-// Get all entries for logged-in worker (history) - ultra fast lean query
+// Get all entries for logged-in worker (history) - supports ?month=YYYY-MM and ?limit=all for 6+ years
 router.get('/my/history', authMiddleware, async (req, res) => {
   try {
-    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 150, 1), 500);
-    const entries = await WorkEntry.find({ worker: req.user._id })
+    const query = { worker: req.user._id };
+    if (req.query.month && /^\d{4}-\d{2}$/.test(req.query.month)) {
+      query.date = { $regex: `^${req.query.month}` };
+    }
+
+    let dbQuery = WorkEntry.find(query)
       .select('-proofImage -proofImage2 -photo -image')
-      .sort({ createdAt: -1 })
-      .limit(limit)
-      .lean();
+      .sort({ createdAt: -1 });
+
+    if (req.query.limit !== 'all' && req.query.limit !== '0') {
+      const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 150, 1), 10000);
+      dbQuery = dbQuery.limit(limit);
+    }
+
+    const entries = await dbQuery.lean();
     res.json(formatLightweightEntries(entries));
   } catch (error) {
     res.status(500).json({ message: 'Server error', error: error.message });
