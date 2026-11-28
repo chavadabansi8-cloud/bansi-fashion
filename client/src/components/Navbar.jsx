@@ -60,7 +60,7 @@ const Navbar = ({
           <div className="navbar-brand-block">
             <span className="navbar-brand-text apk-app-title">Bansi Fashion</span>
             <span className="apk-app-subtitle">
-              <span className="live-status-dot" /> {user?.role === 'admin' ? 'Admin App' : `ID: ${user?.workerId || 'Worker'}`}
+              <span className="live-status-dot" /> {`ID: ${user?.workerId || 'Worker'}`}
             </span>
           </div>
         </div>
@@ -86,7 +86,7 @@ const Navbar = ({
 
   return (
     <>
-      <nav className="navbar">
+      <nav className={`navbar ${isApk ? 'apk-app-bar' : ''}`}>
         {/* Brand with Logo */}
         <div className="navbar-brand">
           <img

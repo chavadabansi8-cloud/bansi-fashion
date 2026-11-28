@@ -4843,3 +4843,40 @@ body.apk-webview textarea {
 .apk-nav-fab:active .apk-fab-circle {
   transform: scale(0.92);
 }
+
+/* Admin APK WebView Polish (Meesho / Amazon Seller App Feel) */
+body.apk-webview .dashboard {
+  padding-top: 12px !important;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+body.apk-webview .stats-grid {
+  gap: 0.6rem !important;
+  margin-bottom: 0.9rem !important;
+}
+
+body.apk-webview .stat-card {
+  border-radius: 14px !important;
+  padding: 0.85rem 0.9rem !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+body.apk-webview .desktop-tabs {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  background: #ffffff;
+  border-radius: 14px !important;
+  padding: 0.35rem !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05) !important;
+  margin-bottom: 1rem !important;
+}
+
+body.apk-webview .desktop-tabs .tab.active {
+  background: linear-gradient(135deg, #4338ca 0%, #6366f1 100%) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+}
+

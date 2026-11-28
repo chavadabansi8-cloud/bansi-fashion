@@ -41,6 +41,7 @@ import {
 } from 'lucide-react';
 import { calculateDesignBonus } from '../utils/bonusCalculator';
 import { API } from '../config/api';
+import { isApkWebView } from '../utils/platform';
 
 const getIstDateValue = (value = new Date()) => {
   try {
@@ -2331,6 +2332,74 @@ const AdminDashboard = () => {
           title={previewImage.title}
           subtitle={previewImage.subtitle}
         />
+      )}
+
+      {/* MEESHO / AMAZON STYLE ADMIN BOTTOM NAVIGATION (APK ONLY) */}
+      {isApkWebView() && (
+        <nav className="apk-bottom-nav apk-admin-bottom-nav" aria-label="Admin Bottom Navigation">
+          <button
+            type="button"
+            className={`apk-nav-item ${activeTab === 'today' ? 'active' : ''}`}
+            onClick={() => {
+              handleTabChange('today');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <Calendar size={20} />
+            <span>Entries</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-item ${activeTab === 'reports' ? 'active' : ''}`}
+            onClick={() => {
+              handleTabChange('reports');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <FileText size={20} />
+            <span>Reports</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-fab ${activeTab === 'analytics' ? 'active' : ''}`}
+            onClick={() => {
+              handleTabChange('analytics');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            aria-label="Analytics"
+          >
+            <div className="apk-fab-circle">
+              <TrendingUp size={22} color="#ffffff" />
+            </div>
+            <span>Analytics</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-item ${activeTab === 'upad' ? 'active' : ''}`}
+            onClick={() => {
+              handleTabChange('upad');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <DollarSign size={20} />
+            <span>Upad</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-item ${activeTab === 'workers' ? 'active' : ''}`}
+            onClick={() => {
+              handleTabChange('workers');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          >
+            <Users size={20} />
+            <span>Workers</span>
+          </button>
+        </nav>
       )}
     </>
   );
