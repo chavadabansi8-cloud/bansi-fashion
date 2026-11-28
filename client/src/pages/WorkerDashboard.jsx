@@ -7,8 +7,9 @@ import WorkEntryForm from '../components/WorkEntryForm';
 import WorkEntryCard from '../components/WorkEntryCard';
 import ImageModal from '../components/ImageModal';
 import { calculateDesignBonus } from '../utils/bonusCalculator';
-import { Calendar, History, Megaphone } from 'lucide-react';
+import { Calendar, History, Megaphone, Home, PlusCircle, User, RefreshCw, LogOut, ChevronRight, Sparkles } from 'lucide-react';
 import { API } from '../config/api';
+import { isApkWebView } from '../utils/platform';
 
 const getIstMonthValue = (value = new Date()) => {
   try {
@@ -55,7 +56,9 @@ const getGreeting = () => {
 };
 
 const WorkerDashboard = () => {
-  const { token, user } = useAuth();
+  const { token, user, logout } = useAuth();
+  const isApk = isApkWebView();
+  const [apkTab, setApkTab] = useState('home'); // 'home' | 'today' | 'add' | 'history' | 'account'
   const [todayEntries, setTodayEntries] = useState(() => {
     try {
       const cached = localStorage.getItem('bf_worker_today');
@@ -217,6 +220,332 @@ const WorkerDashboard = () => {
 
   const workerName = user?.name || user?.username || 'Worker';
   const machineNo = user?.machineNumber || '—';
+
+  const handleApkTabChange = (nextTab) => {
+    setApkTab(nextTab);
+    if (nextTab === 'history' && !fullHistoryLoaded && !loadingFullHistory) {
+      fetchHistory('all');
+    }
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  if (isApk) {
+    return (
+      <>
+        <Navbar />
+        <div className="dashboard mobile-app-container apk-shell-container">
+          {serverWaking && (
+            <div className="server-waking-banner">
+              <div className="server-waking-spinner" />
+              <span>⚡ Server is starting up… first load may take a few seconds.</span>
+            </div>
+          )}
+
+          {apkTab === 'home' && (
+            <div className="apk-page-fade">
+              {/* Meesho/Amazon Style Hero Banner */}
+              <div className="worker-hero-banner apk-hero-banner">
+                <div className="worker-hero-greeting">
+                  {getGreeting()}, {workerName}! <span className="wave">👋</span>
+                </div>
+                <div className="worker-hero-date">📅 {getIstFriendlyDate()}</div>
+                <div className="apk-hero-cta-row">
+                  <button
+                    type="button"
+                    className="apk-hero-cta-btn"
+                    onClick={() => handleApkTabChange('add')}
+                  >
+                    <PlusCircle size={16} />
+                    <span>Add Today's Work</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="apk-hero-refresh-btn"
+                    onClick={() => {
+                      fetchTodayEntries();
+                      fetchHistory(fullHistoryLoaded ? 'all' : 150);
+                      toast.success('Synced latest entries!');
+                    }}
+                    aria-label="Refresh"
+                  >
+                    <RefreshCw size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* 3 Quick Stats */}
+              <div className="worker-quick-stats">
+                <div className="worker-stat-mini" onClick={() => handleApkTabChange('today')}>
+                  <span className="worker-stat-mini-icon">📋</span>
+                  <span className="worker-stat-mini-value">{todayEntries.length}</span>
+                  <span className="worker-stat-mini-label">Today</span>
+                </div>
+                <div className="worker-stat-mini" onClick={() => handleApkTabChange('history')}>
+                  <span className="worker-stat-mini-icon">💰</span>
+                  <span className="worker-stat-mini-value" style={{ color: '#059669' }}>
+                    ₹{currentMonthBonus.toLocaleString('en-IN')}
+                  </span>
+                  <span className="worker-stat-mini-label">Month Bonus</span>
+                </div>
+                <div className="worker-stat-mini" onClick={() => handleApkTabChange('history')}>
+                  <span className="worker-stat-mini-icon">📊</span>
+                  <span className="worker-stat-mini-value">{historyEntries.length}</span>
+                  <span className="worker-stat-mini-label">Shifts</span>
+                </div>
+              </div>
+
+              {/* Meesho/Amazon Style Quick Action Tiles */}
+              <div className="apk-section-heading">
+                <span>Quick Actions</span>
+                <Sparkles size={15} color="#7c3aed" />
+              </div>
+              <div className="apk-quick-grid">
+                <button type="button" className="apk-action-tile tile-purple" onClick={() => handleApkTabChange('add')}>
+                  <span className="apk-tile-icon">➕</span>
+                  <span className="apk-tile-title">New Entry</span>
+                  <span className="apk-tile-sub">Submit stitch & photo</span>
+                </button>
+                <button type="button" className="apk-action-tile tile-teal" onClick={() => handleApkTabChange('today')}>
+                  <span className="apk-tile-icon">📅</span>
+                  <span className="apk-tile-title">Today's Work</span>
+                  <span className="apk-tile-sub">{todayEntries.length} entries saved</span>
+                </button>
+                <button type="button" className="apk-action-tile tile-amber" onClick={() => handleApkTabChange('history')}>
+                  <span className="apk-tile-icon">📚</span>
+                  <span className="apk-tile-title">6-Year History</span>
+                  <span className="apk-tile-sub">All months & bonus</span>
+                </button>
+                <button type="button" className="apk-action-tile tile-pink" onClick={() => handleApkTabChange('account')}>
+                  <span className="apk-tile-icon">👷</span>
+                  <span className="apk-tile-title">My Account</span>
+                  <span className="apk-tile-sub">ID: {user?.workerId || '-'}</span>
+                </button>
+              </div>
+
+              {/* Recent Today Preview */}
+              <div className="apk-section-heading" style={{ marginTop: '1rem' }}>
+                <span>Today's Entries ({todayEntries.length})</span>
+                <button type="button" className="apk-see-all-link" onClick={() => handleApkTabChange('today')}>
+                  See All <ChevronRight size={14} />
+                </button>
+              </div>
+              {todayEntries.length === 0 ? (
+                <div className="empty-state apk-empty-card">
+                  <div className="empty-state-icon">📭</div>
+                  <div className="empty-state-text">No entries recorded today</div>
+                  <div className="empty-state-sub">Tap "New Entry" to submit your daily stitch work.</div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  {todayEntries.slice(0, 3).map(entry => (
+                    <WorkEntryCard key={entry._id || entry.id} entry={entry} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {apkTab === 'add' && (
+            <div className="apk-page-fade">
+              <WorkEntryForm
+                onEntryAdded={(newEntry) => {
+                  handleEntryAdded(newEntry);
+                  setApkTab('today');
+                }}
+              />
+            </div>
+          )}
+
+          {apkTab === 'today' && (
+            <div className="apk-page-fade">
+              <div className="apk-section-heading">
+                <span>📅 Today's Work ({todayEntries.length})</span>
+                <button type="button" className="apk-see-all-link" onClick={() => handleApkTabChange('add')}>
+                  + Add New
+                </button>
+              </div>
+              {todayEntries.length === 0 ? (
+                <div className="empty-state apk-empty-card">
+                  <div className="empty-state-icon">📭</div>
+                  <div className="empty-state-text">No entries recorded for today</div>
+                  <div className="empty-state-sub">Tap "+ Add" below to submit your daily work entry.</div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem' }}>
+                  {todayEntries.map(entry => (
+                    <WorkEntryCard key={entry._id || entry.id} entry={entry} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {apkTab === 'history' && (
+            <div className="apk-page-fade" style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              <div className="apk-history-filter-card">
+                <div className="apk-filter-row">
+                  <span style={{ fontWeight: 800, fontSize: '0.85rem', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <Calendar size={15} color="var(--primary)" /> Month Filter
+                  </span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <input
+                      type="month"
+                      className="form-control"
+                      value={reportMonth}
+                      onChange={(e) => setReportMonth(e.target.value)}
+                      style={{ width: '138px', padding: '0.3rem 0.45rem', fontWeight: 700, fontSize: '0.82rem' }}
+                    />
+                    {reportMonth && (
+                      <button
+                        type="button"
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => setReportMonth('')}
+                        style={{ fontSize: '0.72rem', padding: '0.3rem 0.5rem' }}
+                      >
+                        All
+                      </button>
+                    )}
+                  </div>
+                </div>
+                <div className="apk-history-bonus-strip">
+                  <span>Showing <strong>{filteredHistory.length}</strong> shifts{loadingFullHistory ? ' (Loading all...)' : ''}</span>
+                  <span className="apk-bonus-pill">🎁 Bonus: ₹{totalHistoryBonus.toLocaleString('en-IN')}</span>
+                </div>
+              </div>
+
+              {filteredHistory.length === 0 ? (
+                <div className="empty-state apk-empty-card">
+                  <div className="empty-state-icon">📚</div>
+                  <div className="empty-state-text">No entries found for this period</div>
+                  <div className="empty-state-sub">Tap "All" to view up to 6+ years of your work history.</div>
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                  {filteredHistory.map(entry => (
+                    <WorkEntryCard key={entry._id || entry.id} entry={entry} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {apkTab === 'account' && (
+            <div className="apk-page-fade">
+              <div className="apk-account-card">
+                <div className="apk-account-avatar">
+                  {workerName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+                </div>
+                <div className="apk-account-name">{workerName}</div>
+                <div className="apk-account-id">Worker ID: {user?.workerId || 'N/A'}</div>
+                {machineNo !== '—' && (
+                  <div className="apk-account-machine">Machine #{machineNo}</div>
+                )}
+              </div>
+
+              <div className="apk-account-stats-box">
+                <div className="apk-account-stat-row">
+                  <span>This Month Bonus</span>
+                  <strong style={{ color: '#059669' }}>₹{currentMonthBonus.toLocaleString('en-IN')}</strong>
+                </div>
+                <div className="apk-account-stat-row">
+                  <span>Today's Entries</span>
+                  <strong>{todayEntries.length}</strong>
+                </div>
+                <div className="apk-account-stat-row">
+                  <span>Total Recorded Shifts</span>
+                  <strong>{historyEntries.length}</strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="btn btn-primary btn-block touch-btn"
+                style={{ marginBottom: '0.75rem' }}
+                onClick={() => {
+                  fetchTodayEntries();
+                  fetchHistory('all');
+                  toast.success('All data synced!');
+                }}
+              >
+                <RefreshCw size={17} /> Sync All Entries
+              </button>
+
+              <button
+                type="button"
+                className="btn btn-danger btn-block touch-btn"
+                onClick={logout}
+              >
+                <LogOut size={17} /> Logout
+              </button>
+            </div>
+          )}
+
+          {previewImage && (
+            <ImageModal
+              isOpen={!!previewImage}
+              onClose={() => setPreviewImage(null)}
+              imageSrc={previewImage.src}
+              title={previewImage.title}
+              subtitle={previewImage.subtitle}
+            />
+          )}
+        </div>
+
+        {/* MEESHO / AMAZON STYLE BOTTOM NAVIGATION BAR (APK ONLY) */}
+        <nav className="apk-bottom-nav" aria-label="Bottom Navigation">
+          <button
+            type="button"
+            className={`apk-nav-item ${apkTab === 'home' ? 'active' : ''}`}
+            onClick={() => handleApkTabChange('home')}
+          >
+            <Home size={20} />
+            <span>Home</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-item ${apkTab === 'today' ? 'active' : ''}`}
+            onClick={() => handleApkTabChange('today')}
+          >
+            <Calendar size={20} />
+            <span>Today</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-fab ${apkTab === 'add' ? 'active' : ''}`}
+            onClick={() => handleApkTabChange('add')}
+            aria-label="Add Entry"
+          >
+            <div className="apk-fab-circle">
+              <PlusCircle size={24} color="#ffffff" />
+            </div>
+            <span>Add</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-item ${apkTab === 'history' ? 'active' : ''}`}
+            onClick={() => handleApkTabChange('history')}
+          >
+            <History size={20} />
+            <span>History</span>
+          </button>
+
+          <button
+            type="button"
+            className={`apk-nav-item ${apkTab === 'account' ? 'active' : ''}`}
+            onClick={() => handleApkTabChange('account')}
+          >
+            <User size={20} />
+            <span>You</span>
+          </button>
+        </nav>
+      </>
+    );
+  }
 
   return (
     <>
