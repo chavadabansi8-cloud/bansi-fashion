@@ -523,6 +523,59 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
             </div>
           </div>
 
+          {/* Recorded Upad List for Selected Worker & Period */}
+          {selectedWorker?.workerId && (
+            <div style={{
+              width: '100%',
+              marginTop: '0.5rem',
+              background: '#fff1f2',
+              border: '1px solid #fecaca',
+              borderRadius: '10px',
+              padding: '0.65rem 0.85rem'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: workerPeriodAdvances.length > 0 ? '0.45rem' : 0, flexWrap: 'wrap', gap: '0.35rem' }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#991b1b' }}>
+                  📋 Upad List — {selectedWorker.name} ({workerPeriodAdvances.length} {workerPeriodAdvances.length === 1 ? 'Entry' : 'Entries'})
+                </span>
+                <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#dc2626' }}>
+                  Total: ₹{periodUpadTotal.toLocaleString('en-IN')}
+                </span>
+              </div>
+              {workerPeriodAdvances.length === 0 ? (
+                <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '0.2rem' }}>
+                  No Upad recorded for this period.
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', maxHeight: '160px', overflowY: 'auto' }}>
+                  {workerPeriodAdvances.map((adv, idx) => (
+                    <div
+                      key={adv._id || adv.id || idx}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        background: '#ffffff',
+                        border: '1px solid #fee2e2',
+                        borderRadius: '7px',
+                        padding: '0.35rem 0.6rem',
+                        fontSize: '0.78rem',
+                        gap: '0.5rem'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+                        <span style={{ fontWeight: 700, color: '#0f172a' }}>📅 {adv.date}</span>
+                        <span style={{ color: '#475569' }}>{adv.note || 'Upad / Advance'}</span>
+                      </div>
+                      <span style={{ fontWeight: 800, color: '#dc2626', whiteSpace: 'nowrap' }}>
+                        - ₹{(Number(adv.amount) || 0).toLocaleString('en-IN')}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           <div style={{ display: 'flex', alignItems: 'flex-end' }}>
             <button
               id="send-whatsapp-payslip-btn"
@@ -641,8 +694,26 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
                     Advance Deduction
                   </div>
                   {workerPeriodAdvances.length > 0 && (
-                    <div style={{ fontSize: '0.72rem', color: '#991b1b', marginTop: '2px', fontWeight: 500 }}>
-                      📌 Details: {workerPeriodAdvances.map(a => `${a.date}: ₹${a.amount} (${a.note || 'Upad'})`).join(' • ')}
+                    <div style={{ marginTop: '6px', padding: '6px 8px', background: '#ffffff', border: '1px solid #fecaca', borderRadius: '6px' }}>
+                      <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#991b1b', marginBottom: '4px' }}>
+                        📌 Upad / Advance List ({workerPeriodAdvances.length}):
+                      </div>
+                      {workerPeriodAdvances.map((a, idx) => (
+                        <div
+                          key={a._id || a.id || idx}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            fontSize: '0.72rem',
+                            color: '#7f1d1d',
+                            padding: '2px 0',
+                            borderBottom: idx < workerPeriodAdvances.length - 1 ? '1px dashed #fee2e2' : 'none'
+                          }}
+                        >
+                          <span>{idx + 1}. {a.date} — {a.note || 'Upad'}</span>
+                          <span style={{ fontWeight: 700 }}>₹{(Number(a.amount) || 0).toLocaleString('en-IN')}</span>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </td>
