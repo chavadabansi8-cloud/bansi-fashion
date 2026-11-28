@@ -4938,4 +4938,183 @@ body.apk-webview .login-card-title {
   font-size: 1.65rem !important;
 }
 
+/* ============================================================ */
+/* ===== MYNTRA STYLE ADMIN APK THEME — BANSI FASHION ========= */
+/* ============================================================ */
+
+.myntra-admin-shell {
+  background: #fafafa;
+}
+
+.myntra-admin-banner {
+  background: linear-gradient(135deg, #282c3f 0%, #3e4152 60%, #ff3f6c 180%);
+  border-radius: 16px;
+  padding: 1rem 1.05rem;
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-shadow: 0 8px 22px rgba(40, 44, 63, 0.2);
+}
+
+.myntra-banner-tag {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 1.1px;
+  color: #ff809f;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.myntra-banner-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.2px;
+}
+
+.myntra-banner-sub {
+  font-size: 0.74rem;
+  color: #d4d5d9;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.myntra-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #ff3f6c;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 63, 108, 0.35);
+  flex-shrink: 0;
+}
+
+/* Myntra Circular Category Story Strip */
+.myntra-story-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.25rem 2px 0.75rem;
+  margin-bottom: 0.5rem;
+  scrollbar-width: none;
+}
+
+.myntra-story-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.myntra-story-item {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.32rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  min-width: 58px;
+}
+
+.myntra-story-ring {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2px solid #eaeaec;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(40, 44, 63, 0.06);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.myntra-story-item.active .myntra-story-ring {
+  border-color: #ff3f6c;
+  background: #fff0f3;
+  box-shadow: 0 4px 14px rgba(255, 63, 108, 0.22);
+  transform: translateY(-2px);
+}
+
+.myntra-story-emoji {
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.myntra-story-badge {
+  position: absolute;
+  top: -4px;
+  right: -5px;
+  background: #ff3f6c;
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  border: 1.5px solid #ffffff;
+  line-height: 1.2;
+}
+
+.myntra-story-label {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: #535766;
+  white-space: nowrap;
+}
+
+.myntra-story-item.active .myntra-story-label {
+  color: #ff3f6c;
+  font-weight: 800;
+}
+
+/* Myntra Search & Cards Overrides */
+.myntra-admin-shell .search-input {
+  background: #f5f5f6 !important;
+  border: 1px solid #eaeaec !important;
+  border-radius: 999px !important;
+  height: 44px !important;
+  font-size: 0.86rem !important;
+}
+
+.myntra-admin-shell .stat-card {
+  border: 1px solid #eaeaec !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(40, 44, 63, 0.04) !important;
+}
+
+.myntra-admin-shell .stat-card::before {
+  background: #ff3f6c !important;
+}
+
+.myntra-admin-shell .desktop-tabs .tab.active {
+  background: #ff3f6c !important;
+  color: #ffffff !important;
+}
+
+.apk-admin-bottom-nav .apk-nav-item.active {
+  color: #ff3f6c !important;
+}
+
+.apk-admin-bottom-nav .apk-nav-fab {
+  color: #ff3f6c !important;
+}
+
+.apk-admin-bottom-nav .apk-fab-circle {
+  background: linear-gradient(135deg, #ff3f6c 0%, #ff6b8b 100%) !important;
+  box-shadow: 0 6px 16px rgba(255, 63, 108, 0.4) !important;
+}
+
+
 

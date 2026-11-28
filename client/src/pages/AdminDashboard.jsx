@@ -926,16 +926,69 @@ const AdminDashboard = () => {
         pendingCount={pendingCount}
         workersCount={workers.length}
       />
-      <div className="dashboard mobile-app-container">
+      <div className={`dashboard mobile-app-container ${isApkWebView() ? 'myntra-admin-shell' : ''}`}>
+        {isApkWebView() && (
+          <>
+            {/* Myntra-Style Top Studio Banner */}
+            <div className="myntra-admin-banner">
+              <div>
+                <div className="myntra-banner-tag">BANSI FASHION • STUDIO</div>
+                <div className="myntra-banner-title">Admin Control Center</div>
+                <div className="myntra-banner-sub">📅 {todayFormatted}</div>
+              </div>
+              <button
+                type="button"
+                className="myntra-sync-pill"
+                onClick={() => fetchAllEntries(false)}
+                title="Sync latest data"
+              >
+                <RefreshCw size={14} className={isSyncing ? 'spin' : ''} />
+                <span>Sync</span>
+              </button>
+            </div>
+
+            {/* Myntra-Style Circular/Squircle Category Story Strip */}
+            <div className="myntra-story-strip">
+              {[
+                { id: 'today', label: 'Entries', icon: '📋', count: activeEntries.length },
+                { id: 'filters', label: 'Filters', icon: '🗓️' },
+                { id: 'reports', label: 'Reports', icon: '📊' },
+                { id: 'analytics', label: 'Analytics', icon: '📈' },
+                { id: 'payslips', label: 'Salary', icon: '🧾' },
+                { id: 'upad', label: 'Upad', icon: '💰' },
+                { id: 'workers', label: 'Workers', icon: '👷', count: workers.length },
+                { id: 'all', label: 'All Data', icon: '📚' }
+              ].map(cat => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`myntra-story-item ${activeTab === cat.id ? 'active' : ''}`}
+                  onClick={() => handleTabChange(cat.id)}
+                >
+                  <div className="myntra-story-ring">
+                    <span className="myntra-story-emoji">{cat.icon}</span>
+                    {cat.count !== undefined && (
+                      <span className="myntra-story-badge">{cat.count}</span>
+                    )}
+                  </div>
+                  <span className="myntra-story-label">{cat.label}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+
         {/* Header with Title and Actions */}
-        <div className="page-header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem', marginBottom: '1.25rem', paddingBottom: '0.5rem', width: '100%' }}>
-          <h1 className="page-title" style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.2, color: '#0f172a' }}>
-            <span style={{ color: 'var(--primary)' }}>Bansi Fashion</span> Admin Portal
-          </h1>
-          <p className="page-subtitle" style={{ margin: 0, marginTop: '0.25rem', color: 'var(--text-muted)', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
-            <Calendar size={15} color="var(--primary)" /> {todayFormatted}
-          </p>
-        </div>
+        {!isApkWebView() && (
+          <div className="page-header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '0.25rem', marginBottom: '1.25rem', paddingBottom: '0.5rem', width: '100%' }}>
+            <h1 className="page-title" style={{ margin: 0, fontSize: '1.75rem', fontWeight: 800, lineHeight: 1.2, color: '#0f172a' }}>
+              <span style={{ color: 'var(--primary)' }}>Bansi Fashion</span> Admin Portal
+            </h1>
+            <p className="page-subtitle" style={{ margin: 0, marginTop: '0.25rem', color: 'var(--text-muted)', fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '0.4rem', fontWeight: 600 }}>
+              <Calendar size={15} color="var(--primary)" /> {todayFormatted}
+            </p>
+          </div>
+        )}
 
         {/* Stats Grid */}
         <div className="stats-grid">
