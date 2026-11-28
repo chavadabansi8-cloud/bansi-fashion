@@ -1018,8 +1018,8 @@ const AdminDashboard = () => {
 
         <div id="entries-view-anchor" style={{ scrollMarginTop: '1rem' }} />
 
-        {/* Rich Month & Date Filter Toolbar (Shown for entries tabs) */}
-        {['today', 'range', 'all', 'pending'].includes(activeTab) && (
+        {/* Rich Month & Date Filter Toolbar (Shown only in Date Filters tab, like Salary Slips) */}
+        {activeTab === 'filters' && (
           <div className="admin-toolbar" style={{ background: '#ffffff', borderRadius: '12px', padding: '1rem', border: '1.5px solid var(--border)', marginBottom: '1rem', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
             <div className="toolbar-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
               <div className="toolbar-left" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 800, color: 'var(--text-primary)', fontSize: '0.95rem' }}>
@@ -1312,7 +1312,7 @@ const AdminDashboard = () => {
         )}
 
         {/* Search Bar */}
-        {['today', 'range', 'all', 'pending', 'workers'].includes(activeTab) && (
+        {['today', 'filters', 'range', 'all', 'pending', 'workers'].includes(activeTab) && (
           <div className="search-wrapper">
             <Search size={18} className="search-icon-pos" />
             <input
@@ -1354,6 +1354,13 @@ const AdminDashboard = () => {
             onClick={() => handleTabChange('payslips')}
           >
             <FileText size={15} /> Salary Slips (PDF)
+          </button>
+          <button
+            id="tab-admin-filters"
+            className={`tab ${activeTab === 'filters' ? 'active' : ''}`}
+            onClick={() => handleTabChange('filters')}
+          >
+            <Filter size={15} /> Date Filters
           </button>
           <button
             id="tab-admin-upad"

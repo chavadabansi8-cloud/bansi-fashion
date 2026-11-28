@@ -13,7 +13,8 @@ import {
   Cpu,
   Users,
   CheckCircle2,
-  Package
+  Package,
+  Filter
 } from 'lucide-react';
 import bansiLogo from '../assets/bansi fasion logo.png';
 import { isApkWebView } from '../utils/platform';
@@ -179,6 +180,13 @@ const Navbar = ({
                   onClick={() => handleSelectTab('payslips')}
                 >
                   <FileText size={20} /> Salary Slips (PDF)
+                </button>
+
+                <button
+                  className={`overlay-link-btn ${activeTab === 'filters' ? 'active' : ''}`}
+                  onClick={() => handleSelectTab('filters')}
+                >
+                  <Filter size={20} /> Date Filters
                 </button>
 
                 <button

@@ -8,6 +8,7 @@ import { Eye, EyeOff, ShieldCheck, UserCheck, Lock, User, Phone, LogIn, UserPlus
 import bansiLogo from '../assets/bansi fasion logo.png';
 import { API } from '../config/api';
 import PatternLock from '../components/PatternLock';
+import { isApkWebView } from '../utils/platform';
 
 const Login = () => {
   const [role, setRole] = useState(PANEL_ROLE);
@@ -213,6 +214,11 @@ const Login = () => {
                 ? 'Worker Production Portal'
                 : 'Industrial Production & Worker Management Portal'}
           </p>
+          {isApkWebView() && (
+            <div className="apk-login-badge">
+              <span className="live-status-dot" /> Official Android App
+            </div>
+          )}
         </div>
 
         {/* Login Card matching exact screenshot design */}
