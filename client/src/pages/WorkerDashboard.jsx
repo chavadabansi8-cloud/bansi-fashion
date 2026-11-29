@@ -10,6 +10,8 @@ import { calculateDesignBonus } from '../utils/bonusCalculator';
 import { Calendar, History, Megaphone, Home, PlusCircle, User, RefreshCw, LogOut, ChevronRight, Sparkles } from 'lucide-react';
 import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
+import PullToRefresh from '../components/PullToRefresh';
+import { getOfflineQueue, syncOfflineQueue } from '../utils/offlineQueue';
 
 const getIstMonthValue = (value = new Date()) => {
   try {
@@ -86,6 +88,9 @@ const WorkerDashboard = () => {
     }
   });
   const [serverWaking, setServerWaking] = useState(false);
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [offlineCount, setOfflineCount] = useState(() => getOfflineQueue().length);
+  const [syncingOffline, setSyncingOffline] = useState(false);
   const [fullHistoryLoaded, setFullHistoryLoaded] = useState(false);
   const [loadingFullHistory, setLoadingFullHistory] = useState(false);
   const [activeTab, setActiveTab] = useState('today');
@@ -143,16 +148,66 @@ const WorkerDashboard = () => {
     }
   };
 
+  const runOfflineSync = async (silent = false) => {
+    const queued = getOfflineQueue();
+    setOfflineCount(queued.length);
+    if (queued.length === 0 || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+
+    setSyncingOffline(true);
+    try {
+      const { syncedEntries, remainingCount } = await syncOfflineQueue(token);
+      setOfflineCount(remainingCount);
+      if (syncedEntries.length > 0) {
+        const tempIds = new Set(syncedEntries.map(s => s.tempId));
+        const realEntries = syncedEntries.map(s => s.entry);
+        setTodayEntries(prev => {
+          const filtered = prev.filter(e => !tempIds.has(e._id || e.id || e.tempId));
+          const updated = [...realEntries, ...filtered];
+          saveCleanEntriesToCache('bf_worker_today', updated);
+          return updated;
+        });
+        setHistoryEntries(prev => {
+          const filtered = prev.filter(e => !tempIds.has(e._id || e.id || e.tempId));
+          const updated = [...realEntries, ...filtered];
+          saveCleanEntriesToCache('bf_worker_history', updated);
+          return updated;
+        });
+        toast.success(`✅ ${syncedEntries.length} offline ${syncedEntries.length === 1 ? 'entry' : 'entries'} auto-synced!`);
+      } else if (!silent && remainingCount > 0) {
+        toast.error('Server unreachable — offline entries will retry automatically.');
+      }
+    } finally {
+      setSyncingOffline(false);
+    }
+  };
+
+  const handlePullRefresh = async () => {
+    await runOfflineSync(true);
+    await Promise.all([
+      fetchTodayEntries(),
+      fetchHistory(fullHistoryLoaded ? 'all' : 150)
+    ]);
+    toast.success('Refreshed!');
+  };
+
   useEffect(() => {
     let isMounted = true;
-    // Show waking banner only if server actually takes > 2.5s (Render cold start)
     const wakeTimer = setTimeout(() => {
       if (isMounted) setServerWaking(true);
     }, 2500);
 
+    const handleOnline = () => {
+      setIsOnline(true);
+      runOfflineSync(true);
+    };
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
     const init = async () => {
       try {
-        // Load today's entries first so UI responds immediately, then history in parallel
+        await runOfflineSync(true);
         await fetchTodayEntries();
       } finally {
         clearTimeout(wakeTimer);
@@ -161,7 +216,6 @@ const WorkerDashboard = () => {
           setServerWaking(false);
         }
       }
-      // Load recent history in background without blocking today's view
       fetchHistory(150);
     };
     init();
@@ -169,10 +223,15 @@ const WorkerDashboard = () => {
     return () => {
       isMounted = false;
       clearTimeout(wakeTimer);
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
     };
   }, []);
 
   const handleEntryAdded = (newEntry) => {
+    if (newEntry?.isOfflinePending) {
+      setOfflineCount(getOfflineQueue().length);
+    }
     setTodayEntries(prev => {
       const updated = [newEntry, ...prev.filter(e => (e._id || e.id) !== (newEntry._id || newEntry.id))];
       saveCleanEntriesToCache('bf_worker_today', updated);
@@ -235,7 +294,36 @@ const WorkerDashboard = () => {
     return (
       <>
         <Navbar />
+        <PullToRefresh onRefresh={handlePullRefresh}>
         <div className="dashboard mobile-app-container apk-shell-container">
+          {(!isOnline || offlineCount > 0) && (
+            <div
+              className="server-waking-banner"
+              style={{
+                background: !isOnline ? '#fef2f2' : '#eef2ff',
+                borderColor: !isOnline ? '#fecaca' : '#c7d2fe',
+                color: !isOnline ? '#991b1b' : '#312e81',
+                justifyContent: 'space-between'
+              }}
+            >
+              <span>
+                {!isOnline
+                  ? `📴 Offline Mode — ${offlineCount} pending ${offlineCount === 1 ? 'entry' : 'entries'} saved locally`
+                  : `🔄 ${offlineCount} offline ${offlineCount === 1 ? 'entry' : 'entries'} ready to sync`}
+              </span>
+              {isOnline && offlineCount > 0 && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={syncingOffline}
+                  onClick={() => runOfflineSync(false)}
+                  style={{ padding: '0.25rem 0.65rem', fontSize: '0.75rem' }}
+                >
+                  {syncingOffline ? 'Syncing...' : 'Sync Now'}
+                </button>
+              )}
+            </div>
+          )}
           {serverWaking && (
             <div className="server-waking-banner">
               <div className="server-waking-spinner" />
@@ -492,6 +580,7 @@ const WorkerDashboard = () => {
             />
           )}
         </div>
+        </PullToRefresh>
 
         {/* MEESHO / AMAZON STYLE BOTTOM NAVIGATION BAR (APK ONLY) */}
         <nav className="apk-bottom-nav" aria-label="Bottom Navigation">

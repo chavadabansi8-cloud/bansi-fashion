@@ -6,6 +6,7 @@ import { PlusCircle, Calendar, Cpu, Tag, Hash, Layers, Users, Zap, DollarSign, C
 import { calculateDesignBonus, getDesignBonusPolicy } from '../utils/bonusCalculator';
 import { API } from '../config/api';
 import ImageModal from './ImageModal';
+import { enqueueWorkEntry } from '../utils/offlineQueue';
 
 const getIstDateValue = (value = new Date()) => {
   try {
@@ -126,20 +127,16 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
     }
 
     setLoading(true);
-    try {
-      const calculatedTotal = calculateTotal();
-      const hoursWorked = 0;
+    const calculatedTotal = calculateTotal();
+    const hoursWorked = 0;
+    const payload = {
+      ...form,
+      hoursWorked,
+      calculatedTotal,
+      extraPay: form.isExtraWork ? (parseFloat(form.extraPay) || 0) : 0
+    };
 
-      const res = await axios.post(`${API}/work/add`, {
-        ...form,
-        hoursWorked,
-        calculatedTotal,
-        extraPay: form.isExtraWork ? (parseFloat(form.extraPay) || 0) : 0
-      }, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-
-      toast.success('Work entry submitted successfully!');
+    const resetFormFields = () => {
       setForm(prev => ({
         ...prev,
         shift: 'day',
@@ -154,10 +151,48 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
         proofImage: '',
         proofImage2: ''
       }));
+    };
+
+    // Save to offline queue immediately if offline
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      const queued = enqueueWorkEntry({
+        ...payload,
+        workerName: user?.name || 'Worker',
+        workerId: user?.workerId || ''
+      });
+      toast.success('📴 Offline saved! Will auto-submit when internet returns.');
+      resetFormFields();
+      if (onEntryAdded) onEntryAdded(queued);
+      if (isModal && onCloseModal) onCloseModal();
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const res = await axios.post(`${API}/work/add`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 20000
+      });
+
+      toast.success('Work entry submitted successfully!');
+      resetFormFields();
       if (onEntryAdded) onEntryAdded(res.data.entry);
       if (isModal && onCloseModal) onCloseModal();
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to add work entry');
+      // If network/server error, save offline so work is never lost
+      if (!err.response || err.response.status >= 500) {
+        const queued = enqueueWorkEntry({
+          ...payload,
+          workerName: user?.name || 'Worker',
+          workerId: user?.workerId || ''
+        });
+        toast.success('📴 Network weak — saved offline! Will auto-sync soon.');
+        resetFormFields();
+        if (onEntryAdded) onEntryAdded(queued);
+        if (isModal && onCloseModal) onCloseModal();
+      } else {
+        toast.error(err.response?.data?.message || 'Failed to add work entry');
+      }
     } finally {
       setLoading(false);
     }

@@ -42,6 +42,7 @@ import {
 import { calculateDesignBonus } from '../utils/bonusCalculator';
 import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
+import PullToRefresh from '../components/PullToRefresh';
 
 const getIstDateValue = (value = new Date()) => {
   try {
@@ -926,6 +927,7 @@ const AdminDashboard = () => {
         pendingCount={pendingCount}
         workersCount={workers.length}
       />
+      <PullToRefresh onRefresh={() => fetchAllEntries(false)}>
       <div className={`dashboard mobile-app-container ${isApkWebView() ? 'myntra-admin-shell' : ''}`}>
         {isApkWebView() && (
           <>
@@ -2394,6 +2396,7 @@ const AdminDashboard = () => {
           subtitle={previewImage.subtitle}
         />
       )}
+      </PullToRefresh>
 
       {/* MEESHO / AMAZON STYLE ADMIN BOTTOM NAVIGATION (APK ONLY) */}
       {isApkWebView() && (

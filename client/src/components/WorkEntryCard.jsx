@@ -108,10 +108,16 @@ const WorkEntryCard = ({ entry, isAdmin = false, onStatusUpdate = null }) => {
               🎁 Bonus: ₹{entryBonus}
             </span>
           )}
-          <span className="badge badge-approved">
-            <CheckCircle2 size={13} color="#047857" />
-            &nbsp;Saved
-          </span>
+          {entry.isOfflinePending ? (
+            <span className="badge badge-pending" style={{ background: '#fffbeb', color: '#b45309', borderColor: '#fde68a' }}>
+              ⏳ Offline Pending
+            </span>
+          ) : (
+            <span className="badge badge-approved">
+              <CheckCircle2 size={13} color="#047857" />
+              &nbsp;Saved
+            </span>
+          )}
         </div>
       </div>
 
