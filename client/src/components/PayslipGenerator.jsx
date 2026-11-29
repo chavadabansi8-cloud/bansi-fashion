@@ -5,6 +5,7 @@ import bansiLogo from '../assets/bansi fasion logo.png';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API } from '../config/api';
+import { isApkWebView } from '../utils/platform';
 
 const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances = null }) => {
   const { token } = useAuth();
@@ -92,34 +93,30 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
     setUpadDeduction(periodUpadTotal);
   }, [periodUpadTotal, selectedWorkerId, selectedMonth, selectedDate, filterMode]);
 
-  const monthlyStats = useMemo(() => {
-    if (!selectedWorker.workerId) return { entriesCount: 0, totalStitches: 0, overtimePay: 0, bonusPay: 0, baseSalary: 0, grossSalary: 0, netSalary: 0, workedDays: 0, absentDays: 0, absentDeduction: 0, earnedBaseSalary: 0, daysInMonth: 30 };
-
+  // Shared live salary calculation helper for both preview and saved history rows
+  const computeLivePeriodStats = (workerObj, periodVal, modeVal) => {
+    const isDateMode = modeVal === 'date' || /^\d{4}-\d{2}-\d{2}$/.test(String(periodVal || ''));
     const workerEntries = entries.filter(e => {
-      const matchWorker = e.workerId === selectedWorker.workerId;
-      if (!matchWorker) return false;
-      if (filterMode === 'date') {
-        return e.date === selectedDate;
-      }
-      return e.date && e.date.startsWith(selectedMonth);
+      if (e.workerId !== workerObj.workerId) return false;
+      return isDateMode
+        ? e.date === periodVal
+        : Boolean(e.date && e.date.startsWith(periodVal));
     });
 
     const entriesCount = workerEntries.length;
     const totalStitches = workerEntries.reduce((sum, e) => sum + (Number(e.machineStitch) || Number(e.calculatedTotal) || 0), 0);
     const overtimePay = workerEntries.reduce((sum, e) => sum + (Number(e.extraPay) || 0), 0);
     const bonusPay = workerEntries.reduce((sum, e) => sum + (Number(e.calculatedTotal) || 0), 0);
+    const baseSalary = Number(workerObj.salary) || 0;
 
-    const baseSalary = Number(selectedWorker.salary) || 0;
-
-    // Monthly Attendance & Absent Days Deduction
     let daysInMonth = 30;
     let workedDays = 0;
     let absentDays = 0;
     let absentDeduction = 0;
     let earnedBaseSalary = baseSalary;
 
-    if (filterMode === 'month') {
-      const [yearStr, monthStr] = (selectedMonth || '2026-08').split('-');
+    if (!isDateMode) {
+      const [yearStr, monthStr] = (periodVal || '2026-08').split('-');
       const year = Number(yearStr) || 2026;
       const month = Number(monthStr) || 8;
       daysInMonth = new Date(year, month, 0).getDate();
@@ -132,7 +129,6 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
       absentDeduction = Math.round(absentDays * dailyRate);
       earnedBaseSalary = Math.max(0, Math.round(baseSalary - absentDeduction));
     } else {
-      // Date filter mode
       workedDays = workerEntries.length > 0 ? 1 : 0;
       absentDays = workedDays > 0 ? 0 : 1;
       daysInMonth = 1;
@@ -140,8 +136,14 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
       earnedBaseSalary = Math.max(0, baseSalary - absentDeduction);
     }
 
+    const periodAdvances = advances.filter(a => {
+      if (a.workerId !== workerObj.workerId) return false;
+      return isDateMode
+        ? a.date === periodVal
+        : Boolean(a.date && a.date.startsWith(periodVal));
+    });
+    const autoUpad = periodAdvances.reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
     const grossSalary = earnedBaseSalary + bonusPay + overtimePay;
-    const netSalary = grossSalary - Number(upadDeduction);
 
     return {
       workerEntries,
@@ -156,9 +158,46 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
       absentDays,
       daysInMonth,
       grossSalary,
+      autoUpad
+    };
+  };
+
+  const monthlyStats = useMemo(() => {
+    if (!selectedWorker.workerId) return { entriesCount: 0, totalStitches: 0, overtimePay: 0, bonusPay: 0, baseSalary: 0, grossSalary: 0, netSalary: 0, workedDays: 0, absentDays: 0, absentDeduction: 0, earnedBaseSalary: 0, daysInMonth: 30 };
+
+    const periodVal = filterMode === 'date' ? selectedDate : selectedMonth;
+    const stats = computeLivePeriodStats(selectedWorker, periodVal, filterMode);
+    const netSalary = stats.grossSalary - Number(upadDeduction);
+
+    return {
+      ...stats,
       netSalary
     };
   }, [entries, selectedWorker, selectedMonth, selectedDate, filterMode, upadDeduction]);
+
+  // Live-synced view of saved payslips so changes in entries, salary, or upad reflect automatically
+  const liveSavedPayslips = useMemo(() => {
+    return savedPayslips.map(item => {
+      const matchedWorker = workers.find(w => w.workerId === item.workerId) || {
+        workerId: item.workerId,
+        name: item.workerName,
+        salary: item.baseSalary
+      };
+      const live = computeLivePeriodStats(matchedWorker, item.period, item.filterMode);
+      const upadVal = live.autoUpad;
+      const netVal = Math.round(live.grossSalary - upadVal);
+
+      return {
+        ...item,
+        workerName: matchedWorker.name || item.workerName,
+        baseSalary: live.baseSalary,
+        bonusPay: live.bonusPay,
+        overtimePay: live.overtimePay,
+        upadDeduction: upadVal,
+        netSalary: netVal
+      };
+    });
+  }, [savedPayslips, workers, entries, advances]);
 
   const dateFormatted = useMemo(() => {
     try {
@@ -823,10 +862,58 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
             💾 Stored Salary Bills & Payslips History
           </h3>
           <span className="badge badge-admin" style={{ fontSize: '0.78rem' }}>
-            {savedPayslips.length} Permanent Records Saved
+            {liveSavedPayslips.length} Live Records Synced
           </span>
         </div>
 
+        {isApkWebView() ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+            {liveSavedPayslips.length === 0 ? (
+              <div className="empty-state" style={{ padding: '1.5rem 1rem' }}>
+                <div className="empty-state-text">No stored salary bills found yet.</div>
+              </div>
+            ) : (
+              liveSavedPayslips.map(item => (
+                <div
+                  key={item._id}
+                  style={{
+                    background: '#ffffff',
+                    border: '1px solid #eaeaec',
+                    borderRadius: '14px',
+                    padding: '0.85rem',
+                    boxShadow: '0 2px 8px rgba(40, 44, 63, 0.04)'
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', gap: '0.5rem' }}>
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#0f172a' }}>{item.workerName}</div>
+                      <span className="worker-id-tag">{item.workerId}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                      <span style={{ background: '#fff0f3', color: '#ff3f6c', fontWeight: 800, fontSize: '0.74rem', padding: '3px 8px', borderRadius: '999px', border: '1px solid #fecdd3' }}>
+                        📅 {item.period}
+                      </span>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => handleDeletePayslip(item._id)}
+                        style={{ color: 'var(--danger)', borderColor: '#fecaca', padding: '4px 7px' }}
+                        title="Remove Record"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.4rem', fontSize: '0.78rem', background: '#f8fafc', padding: '0.55rem 0.65rem', borderRadius: '10px' }}>
+                    <div>Base: <strong>₹{item.baseSalary.toLocaleString()}</strong></div>
+                    <div style={{ color: 'var(--primary)' }}>Bonus/OT: <strong>+₹{(item.bonusPay + item.overtimePay).toLocaleString()}</strong></div>
+                    <div style={{ color: 'var(--danger)' }}>Upad: <strong>-₹{item.upadDeduction.toLocaleString()}</strong></div>
+                    <div style={{ color: 'var(--success)', fontSize: '0.86rem' }}>Net: <strong>₹{item.netSalary.toLocaleString()}</strong></div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        ) : (
         <div className="table-responsive">
           <table className="report-data-table">
             <thead>
@@ -842,12 +929,12 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
               </tr>
             </thead>
             <tbody>
-              {savedPayslips.length === 0 ? (
+              {liveSavedPayslips.length === 0 ? (
                 <tr>
                   <td colSpan="8" className="empty-table-cell">No stored salary bills found in database yet.</td>
                 </tr>
               ) : (
-                savedPayslips.map(item => (
+                liveSavedPayslips.map(item => (
                   <tr key={item._id}>
                     <td><strong>{item.period}</strong></td>
                     <td>{item.workerName}</td>
@@ -872,6 +959,7 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
             </tbody>
           </table>
         </div>
+        )}
       </div>
     </div>
   );
