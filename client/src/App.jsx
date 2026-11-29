@@ -83,8 +83,12 @@ function App() {
   useEffect(() => {
     if (isApkWebView()) {
       document.body.classList.add('apk-webview');
+      if (localStorage.getItem('bf_apk_dark') === '1') {
+        document.body.classList.add('apk-dark');
+      }
     } else {
       document.body.classList.remove('apk-webview');
+      document.body.classList.remove('apk-dark');
     }
   }, []);
 

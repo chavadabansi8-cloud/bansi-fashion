@@ -385,6 +385,33 @@ const WorkEntryCard = ({ entry, isAdmin = false, onStatusUpdate = null }) => {
         </div>
       )}
 
+      {/* Quick WhatsApp Share Strip */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.65rem', paddingTop: '0.5rem', borderTop: '1px dashed #e2e8f0' }}>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            const text = `📋 *Bansi Fashion — Work Entry*\n👷 *Worker:* ${entry.workerName || 'Worker'} (${entry.workerId || '-'})\n📅 *Date:* ${entry.date || 'N/A'} (${entry.shift === 'night' ? '🌙 Night' : '☀️ Day'})\n⚙️ *Machine:* #${entry.machineNumber || '1'} | *Design:* #${entry.designNumber || '-'}\n🧵 *Design Stitch:* ${(Number(entry.designStitch) || 0).toLocaleString('en-IN')} | *Machine Stitch:* ${(Number(entry.machineStitch) || 0).toLocaleString('en-IN')}\n🎁 *Bonus:* ₹${entryBonus.toLocaleString('en-IN')}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+          }}
+          style={{
+            border: '1px solid #bbf7d0',
+            background: '#f0fdf4',
+            color: '#15803d',
+            borderRadius: '8px',
+            padding: '4px 10px',
+            fontSize: '0.74rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '4px'
+          }}
+        >
+          📲 Share on WhatsApp
+        </button>
+      </div>
+
       {/* Fullscreen Photo Lightbox Modal */}
       {activeImage && (
         <ImageModal

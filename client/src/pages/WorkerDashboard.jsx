@@ -7,7 +7,7 @@ import WorkEntryForm from '../components/WorkEntryForm';
 import WorkEntryCard from '../components/WorkEntryCard';
 import ImageModal from '../components/ImageModal';
 import { calculateDesignBonus } from '../utils/bonusCalculator';
-import { Calendar, History, Megaphone, Home, PlusCircle, User, RefreshCw, LogOut, ChevronRight, Sparkles } from 'lucide-react';
+import { Calendar, History, Megaphone, Home, PlusCircle, User, RefreshCw, LogOut, ChevronRight, Sparkles, Moon, Sun } from 'lucide-react';
 import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
 import PullToRefresh from '../components/PullToRefresh';
@@ -61,6 +61,14 @@ const WorkerDashboard = () => {
   const { token, user, logout } = useAuth();
   const isApk = isApkWebView();
   const [apkTab, setApkTab] = useState('home'); // 'home' | 'today' | 'add' | 'history' | 'account'
+  const [darkMode, setDarkMode] = useState(() => localStorage.getItem('bf_apk_dark') === '1');
+
+  const toggleDarkMode = () => {
+    const next = !darkMode;
+    setDarkMode(next);
+    localStorage.setItem('bf_apk_dark', next ? '1' : '0');
+    document.body.classList.toggle('apk-dark', next);
+  };
   const [todayEntries, setTodayEntries] = useState(() => {
     try {
       const cached = localStorage.getItem('bf_worker_today');
@@ -384,6 +392,23 @@ const WorkerDashboard = () => {
                 </div>
               </div>
 
+              {/* Monthly Bonus Target Progress Bar */}
+              {(() => {
+                const target = currentMonthBonus >= 10000 ? 15000 : currentMonthBonus >= 5000 ? 10000 : 5000;
+                const pct = Math.min(100, Math.round((currentMonthBonus / target) * 100));
+                return (
+                  <div className="apk-target-card">
+                    <div className="apk-target-top">
+                      <span>🎯 Monthly Bonus Goal</span>
+                      <strong>₹{currentMonthBonus.toLocaleString('en-IN')} / ₹{target.toLocaleString('en-IN')} ({pct}%)</strong>
+                    </div>
+                    <div className="apk-target-track">
+                      <div className="apk-target-fill" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* Meesho/Amazon Style Quick Action Tiles */}
               <div className="apk-section-heading">
                 <span>Quick Actions</span>
@@ -546,6 +571,16 @@ const WorkerDashboard = () => {
                   <strong>{historyEntries.length}</strong>
                 </div>
               </div>
+
+              <button
+                type="button"
+                className="btn btn-ghost btn-block touch-btn"
+                style={{ marginBottom: '0.75rem' }}
+                onClick={toggleDarkMode}
+              >
+                {darkMode ? <Sun size={17} /> : <Moon size={17} />}
+                {darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              </button>
 
               <button
                 type="button"

@@ -37,7 +37,9 @@ import {
   ChevronUp,
   Package,
   Layers,
-  Megaphone
+  Megaphone,
+  Moon,
+  Sun
 } from 'lucide-react';
 import { calculateDesignBonus } from '../utils/bonusCalculator';
 import { API } from '../config/api';
@@ -938,15 +940,31 @@ const AdminDashboard = () => {
                 <div className="myntra-banner-title">Admin Control Center</div>
                 <div className="myntra-banner-sub">📅 {todayFormatted}</div>
               </div>
-              <button
-                type="button"
-                className="myntra-sync-pill"
-                onClick={() => fetchAllEntries(false)}
-                title="Sync latest data"
-              >
-                <RefreshCw size={14} className={isSyncing ? 'spin' : ''} />
-                <span>Sync</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  className="myntra-sync-pill"
+                  style={{ background: 'rgba(255,255,255,0.16)', boxShadow: 'none', padding: '0.42rem 0.65rem' }}
+                  onClick={() => {
+                    const next = !document.body.classList.contains('apk-dark');
+                    document.body.classList.toggle('apk-dark', next);
+                    localStorage.setItem('bf_apk_dark', next ? '1' : '0');
+                    toast.success(next ? '🌙 Dark Mode ON' : '☀️ Light Mode ON');
+                  }}
+                  title="Toggle Dark Mode"
+                >
+                  <Moon size={14} />
+                </button>
+                <button
+                  type="button"
+                  className="myntra-sync-pill"
+                  onClick={() => fetchAllEntries(false)}
+                  title="Sync latest data"
+                >
+                  <RefreshCw size={14} className={isSyncing ? 'spin' : ''} />
+                  <span>Sync</span>
+                </button>
+              </div>
             </div>
 
             {/* Myntra-Style Circular/Squircle Category Story Strip */}
