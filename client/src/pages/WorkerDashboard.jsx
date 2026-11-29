@@ -277,6 +277,18 @@ const WorkerDashboard = () => {
       }, 0);
   }, [historyEntries]);
 
+  // Quick stats — this month frames & today frames
+  const currentMonthFrames = useMemo(() => {
+    const thisMonth = getIstMonthValue();
+    return historyEntries
+      .filter(e => e.date && e.date.startsWith(thisMonth))
+      .reduce((sum, e) => sum + (Number(e.frame) || 0), 0);
+  }, [historyEntries]);
+
+  const todayFrames = useMemo(() => {
+    return todayEntries.reduce((sum, e) => sum + (Number(e.frame) || 0), 0);
+  }, [todayEntries]);
+
   const workerName = user?.name || user?.username || 'Worker';
   const machineNo = user?.machineNumber || '—';
 
@@ -384,15 +396,15 @@ const WorkerDashboard = () => {
                 </div>
               </div>
 
-              {/* Monthly Bonus Target Progress Bar */}
+              {/* Monthly Frame Target Progress Bar */}
               {(() => {
-                const target = currentMonthBonus >= 10000 ? 15000 : currentMonthBonus >= 5000 ? 10000 : 5000;
-                const pct = Math.min(100, Math.round((currentMonthBonus / target) * 100));
+                const target = currentMonthFrames >= 300 ? 500 : currentMonthFrames >= 200 ? 300 : currentMonthFrames >= 100 ? 200 : 100;
+                const pct = Math.min(100, Math.round((currentMonthFrames / target) * 100));
                 return (
                   <div className="apk-target-card">
                     <div className="apk-target-top">
-                      <span>🎯 Monthly Bonus Goal</span>
-                      <strong>₹{currentMonthBonus.toLocaleString('en-IN')} / ₹{target.toLocaleString('en-IN')} ({pct}%)</strong>
+                      <span>🎯 Monthly Frame Target (Today: {todayFrames})</span>
+                      <strong>{currentMonthFrames.toLocaleString('en-IN')} / {target} Frames ({pct}%)</strong>
                     </div>
                     <div className="apk-target-track">
                       <div className="apk-target-fill" style={{ width: `${pct}%` }} />
