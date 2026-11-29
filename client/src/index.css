@@ -5146,57 +5146,6 @@ body.apk-webview .login-card-title {
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* APK Dark Mode Theme */
-body.apk-webview.apk-dark,
-body.apk-webview.apk-dark .myntra-admin-shell {
-  background: #0f172a !important;
-  color: #f1f5f9 !important;
-}
-
-body.apk-webview.apk-dark .apk-app-bar,
-body.apk-webview.apk-dark .apk-bottom-nav {
-  background: #1e293b !important;
-  border-color: #334155 !important;
-}
-
-body.apk-webview.apk-dark .navbar-brand-text {
-  background: none !important;
-  -webkit-text-fill-color: #f8fafc !important;
-  color: #f8fafc !important;
-}
-
-body.apk-webview.apk-dark .apk-app-subtitle,
-body.apk-webview.apk-dark .apk-section-heading,
-body.apk-webview.apk-dark .apk-tile-title,
-body.apk-webview.apk-dark .worker-stat-mini-value,
-body.apk-webview.apk-dark .apk-target-top,
-body.apk-webview.apk-dark .myntra-story-label,
-body.apk-webview.apk-dark .apk-account-stat-row {
-  color: #f1f5f9 !important;
-}
-
-body.apk-webview.apk-dark .worker-stat-mini,
-body.apk-webview.apk-dark .apk-target-card,
-body.apk-webview.apk-dark .apk-action-tile,
-body.apk-webview.apk-dark .entry-card,
-body.apk-webview.apk-dark .stat-card,
-body.apk-webview.apk-dark .premium-form-card,
-body.apk-webview.apk-dark .work-form-section,
-body.apk-webview.apk-dark .apk-history-filter-card,
-body.apk-webview.apk-dark .apk-account-stats-box,
-body.apk-webview.apk-dark .myntra-story-ring,
-body.apk-webview.apk-dark .empty-state {
-  background: #1e293b !important;
-  border-color: #334155 !important;
-  color: #f1f5f9 !important;
-}
-
-body.apk-webview.apk-dark .form-control,
-body.apk-webview.apk-dark .search-input {
-  background: #0f172a !important;
-  border-color: #334155 !important;
-  color: #f8fafc !important;
-}
 
 
 
