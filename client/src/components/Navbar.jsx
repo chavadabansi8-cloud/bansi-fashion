@@ -148,15 +148,17 @@ const Navbar = ({
             </button>
           )}
 
-          {/* Mobile Hamburger Menu Icon Button (≡) */}
-          <button
-            type="button"
-            className={`mobile-hamburger-btn ${isApk ? 'apk-menu-icon-btn' : ''}`}
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={isApk ? 20 : 24} color="#0f172a" />
-          </button>
+          {/* Mobile Hamburger Menu Icon Button (≡) — Website only (APK uses Story Circles & Bottom Nav) */}
+          {!isApk && (
+            <button
+              type="button"
+              className="mobile-hamburger-btn"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={24} color="#0f172a" />
+            </button>
+          )}
         </div>
       </nav>
 
