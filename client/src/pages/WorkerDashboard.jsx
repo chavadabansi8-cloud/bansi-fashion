@@ -88,6 +88,12 @@ const WorkerDashboard = () => {
     }
   });
   const [serverWaking, setServerWaking] = useState(false);
+  const [frameTarget, setFrameTarget] = useState(() => {
+    const saved = Number(localStorage.getItem('bf_frame_target'));
+    return saved > 0 ? saved : 100;
+  });
+  const [editingTarget, setEditingTarget] = useState(false);
+  const [targetInput, setTargetInput] = useState(() => String(frameTarget));
   const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [offlineCount, setOfflineCount] = useState(() => getOfflineQueue().length);
   const [syncingOffline, setSyncingOffline] = useState(false);
@@ -396,19 +402,96 @@ const WorkerDashboard = () => {
                 </div>
               </div>
 
-              {/* Monthly Frame Target Progress Bar */}
+              {/* Monthly Frame Target Progress Bar (Editable) */}
               {(() => {
-                const target = currentMonthFrames >= 300 ? 500 : currentMonthFrames >= 200 ? 300 : currentMonthFrames >= 100 ? 200 : 100;
+                const target = frameTarget > 0 ? frameTarget : 100;
                 const pct = Math.min(100, Math.round((currentMonthFrames / target) * 100));
                 return (
                   <div className="apk-target-card">
                     <div className="apk-target-top">
-                      <span>🎯 Monthly Frame Target (Today: {todayFrames})</span>
-                      <strong>{currentMonthFrames.toLocaleString('en-IN')} / {target} Frames ({pct}%)</strong>
+                      <span>🎯 Frame Target (Today: {todayFrames})</span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                        <strong>{currentMonthFrames.toLocaleString('en-IN')} / {target} ({pct}%)</strong>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setTargetInput(String(target));
+                            setEditingTarget(prev => !prev);
+                          }}
+                          style={{
+                            border: '1px solid #cbd5e1',
+                            background: '#f8fafc',
+                            color: '#4338ca',
+                            borderRadius: '6px',
+                            padding: '2px 7px',
+                            fontSize: '0.68rem',
+                            fontWeight: 800,
+                            cursor: 'pointer'
+                          }}
+                        >
+                          {editingTarget ? 'Close' : '✏️ Set'}
+                        </button>
+                      </div>
                     </div>
                     <div className="apk-target-track">
                       <div className="apk-target-fill" style={{ width: `${pct}%` }} />
                     </div>
+                    {editingTarget && (
+                      <div style={{ marginTop: '0.6rem', paddingTop: '0.55rem', borderTop: '1px dashed #e2e8f0', display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                          <input
+                            type="number"
+                            min="1"
+                            className="form-control"
+                            value={targetInput}
+                            onChange={(e) => setTargetInput(e.target.value)}
+                            placeholder="Enter frame target"
+                            style={{ height: '36px', fontSize: '0.84rem', fontWeight: 700 }}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-sm"
+                            onClick={() => {
+                              const val = Math.max(1, parseInt(targetInput, 10) || 100);
+                              setFrameTarget(val);
+                              localStorage.setItem('bf_frame_target', String(val));
+                              setEditingTarget(false);
+                              toast.success(`🎯 Frame target set to ${val}!`);
+                            }}
+                            style={{ height: '36px', padding: '0 0.85rem' }}
+                          >
+                            Save
+                          </button>
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                          {[50, 100, 150, 200, 300, 500].map(preset => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => {
+                                setFrameTarget(preset);
+                                setTargetInput(String(preset));
+                                localStorage.setItem('bf_frame_target', String(preset));
+                                setEditingTarget(false);
+                                toast.success(`🎯 Frame target set to ${preset}!`);
+                              }}
+                              style={{
+                                border: '1px solid #c7d2fe',
+                                background: target === preset ? '#4338ca' : '#eef2ff',
+                                color: target === preset ? '#ffffff' : '#4338ca',
+                                borderRadius: '999px',
+                                padding: '2px 9px',
+                                fontSize: '0.7rem',
+                                fontWeight: 800,
+                                cursor: 'pointer'
+                              }}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })()}
