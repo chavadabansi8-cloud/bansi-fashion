@@ -93,21 +93,34 @@ const Navbar = ({
           <img
             src={bansiLogo}
             alt="Bansi Fashion Logo"
-            className="navbar-logo"
+            className={`navbar-logo ${isApk ? 'apk-app-logo' : ''}`}
           />
           <div className="navbar-brand-block">
-            <span className="navbar-brand-text">Bansi Fashion</span>
-            <span className="app-subtitle-tag">Industrial Work Portal</span>
+            <span className={`navbar-brand-text ${isApk ? 'apk-app-title' : ''}`}>Bansi Fashion</span>
+            {isApk ? (
+              <span className="apk-app-subtitle">
+                <span className="live-status-dot" /> Admin Studio
+              </span>
+            ) : (
+              <span className="app-subtitle-tag">Industrial Work Portal</span>
+            )}
           </div>
         </div>
 
         {/* Right Action Block (Desktop info + Mobile Hamburger Icon ≡) */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: isApk ? '0.45rem' : '0.75rem' }}>
           {/* Desktop User Info */}
           <div className="navbar-user">
-            <div className="navbar-user-avatar">
-              {getInitials(user?.name)}
-            </div>
+            {isApk ? (
+              <div className="apk-user-pill apk-admin-pill" title={user?.name}>
+                <span className="apk-user-avatar-sm apk-admin-avatar-sm">{getInitials(user?.name)}</span>
+                <span className="apk-user-firstname" style={{ color: '#9f1239' }}>Admin</span>
+              </div>
+            ) : (
+              <div className="navbar-user-avatar">
+                {getInitials(user?.name)}
+              </div>
+            )}
             <div className="navbar-user-info desktop-only-info">
               <div className="navbar-user-name">{user?.name}</div>
               <div className="navbar-user-role">
@@ -123,14 +136,26 @@ const Navbar = ({
             </button>
           </div>
 
+          {isApk && (
+            <button
+              type="button"
+              className="apk-logout-icon-btn"
+              onClick={handleLogout}
+              aria-label="Logout"
+              title="Logout"
+            >
+              <LogOut size={16} />
+            </button>
+          )}
+
           {/* Mobile Hamburger Menu Icon Button (≡) */}
           <button
             type="button"
-            className="mobile-hamburger-btn"
+            className={`mobile-hamburger-btn ${isApk ? 'apk-menu-icon-btn' : ''}`}
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
           >
-            <Menu size={24} color="#0f172a" />
+            <Menu size={isApk ? 20 : 24} color="#0f172a" />
           </button>
         </div>
       </nav>

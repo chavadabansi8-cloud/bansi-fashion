@@ -4510,6 +4510,27 @@ body.apk-webview textarea {
   cursor: pointer;
 }
 
+.apk-admin-pill {
+  background: #fff0f3 !important;
+  border-color: #fecdd3 !important;
+}
+
+.apk-admin-avatar-sm {
+  background: linear-gradient(135deg, #ff3f6c 0%, #ff6b8b 100%) !important;
+}
+
+.apk-menu-icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 10px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #f8fafc !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
 .apk-shell-container {
   padding-top: 12px !important;
   padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
