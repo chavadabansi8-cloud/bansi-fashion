@@ -463,33 +463,6 @@ const WorkerDashboard = () => {
                             Save
                           </button>
                         </div>
-                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                          {[50, 100, 150, 200, 300, 500].map(preset => (
-                            <button
-                              key={preset}
-                              type="button"
-                              onClick={() => {
-                                setFrameTarget(preset);
-                                setTargetInput(String(preset));
-                                localStorage.setItem('bf_frame_target', String(preset));
-                                setEditingTarget(false);
-                                toast.success(`🎯 Frame target set to ${preset}!`);
-                              }}
-                              style={{
-                                border: '1px solid #c7d2fe',
-                                background: target === preset ? '#4338ca' : '#eef2ff',
-                                color: target === preset ? '#ffffff' : '#4338ca',
-                                borderRadius: '999px',
-                                padding: '2px 9px',
-                                fontSize: '0.7rem',
-                                fontWeight: 800,
-                                cursor: 'pointer'
-                              }}
-                            >
-                              {preset}
-                            </button>
-                          ))}
-                        </div>
                       </div>
                     )}
                   </div>
