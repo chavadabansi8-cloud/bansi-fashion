@@ -6,6 +6,7 @@ import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext';
 import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
+import { savePdfBlob, sharePdfBlob } from '../utils/pdfHelper';
 
 const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances = null }) => {
   const { token } = useAuth();
@@ -300,7 +301,8 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
         jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
       };
       const html2pdf = (await import('html2pdf.js')).default;
-      await html2pdf().set(opt).from(element).save();
+      const pdfBlob = await html2pdf().set(opt).from(element).output('blob');
+      await savePdfBlob(pdfBlob, filename);
       return true;
     } catch (err) {
       console.error('PDF export error:', err);
@@ -363,45 +365,22 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
 
     try {
       const pdfData = await generatePDFBlob();
-
-      // Check if Web Share API with Files is supported (Android Chrome, Mobile Browsers, Safari)
-      if (pdfData && pdfData.pdfBlob && navigator.canShare) {
-        const pdfFile = new File([pdfData.pdfBlob], pdfData.filename, { type: 'application/pdf' });
-        
-        if (navigator.canShare({ files: [pdfFile] })) {
-          toast.dismiss(toastId);
-          await navigator.share({
-            title: `Salary Bill - ${selectedWorker.name || 'Worker'}`,
-            text: text,
-            files: [pdfFile]
-          });
-          toast.success('Salary Bill PDF shared to WhatsApp!');
-          return;
-        }
+      if (pdfData && pdfData.pdfBlob) {
+        toast.dismiss(toastId);
+        await sharePdfBlob({
+          pdfBlob: pdfData.pdfBlob,
+          filename: pdfData.filename,
+          title: `Salary Bill - ${selectedWorker.name || 'Worker'}`,
+          text,
+          fallbackPhone: targetPhone
+        });
+        toast.success('Salary Bill PDF ready to send!');
+        return;
       }
-
-      // Fallback for Desktop browsers or browsers without Web Share File support
-      if (pdfData) {
-        const element = document.querySelector('.payslip-paper-card');
-        if (element) {
-          const html2pdf = (await import('html2pdf.js')).default;
-          await html2pdf().set(pdfData.opt).from(element).save();
-        }
-      }
-      toast.success('PDF Salary Bill downloaded! Opening WhatsApp...', { id: toastId });
-
-      const encodedText = encodeURIComponent(text);
-      const targetUrl = targetPhone.length === 10
-        ? `https://wa.me/91${targetPhone}?text=${encodedText}`
-        : targetPhone.length > 10
-          ? `https://wa.me/${targetPhone}?text=${encodedText}`
-          : `https://wa.me/?text=${encodedText}`;
-
-      window.open(targetUrl, '_blank');
+      throw new Error('PDF generation failed');
     } catch (err) {
       if (err.name !== 'AbortError') {
         console.error('WhatsApp share error:', err);
-        // Fallback standard URL open
         const encodedText = encodeURIComponent(text);
         const targetUrl = targetPhone.length === 10
           ? `https://wa.me/91${targetPhone}?text=${encodedText}`
