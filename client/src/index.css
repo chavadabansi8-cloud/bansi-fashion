@@ -2013,7 +2013,7 @@ body.modal-open {
   }
 }
 
-/* ===== COMMISSION & PRODUCTION REPORT STYLES ===== */
+/* ===== COMMISSION &PRODUCTION REPORT STYLES ===== */
 .commission-report-container {
   display: flex;
   flex-direction: column;
@@ -5166,6 +5166,72 @@ body.apk-webview .login-card-title {
   border-radius: 999px;
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+/* Live Machine Status Strip (Admin APK) */
+.myntra-machine-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.myntra-machine-card {
+  background: #ffffff;
+  border: 1px solid #eaeaec;
+  border-radius: 12px;
+  padding: 0.5rem 0.45rem;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(40, 44, 63, 0.04);
+  transition: transform 0.15s ease;
+}
+
+.myntra-machine-card:active {
+  transform: scale(0.95);
+}
+
+.myntra-machine-card.running {
+  border-color: #fecdd3;
+  background: linear-gradient(135deg, #fff0f3 0%, #ffffff 100%);
+}
+
+.myntra-machine-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #282c3f;
+}
+
+.myntra-machine-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #cbd5e1;
+}
+
+.myntra-machine-dot.on {
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.myntra-machine-worker {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #535766;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.myntra-machine-stitch {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #ff3f6c;
+  margin-top: 1px;
+}
+
 
 
 

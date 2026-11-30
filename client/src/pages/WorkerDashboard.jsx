@@ -12,6 +12,7 @@ import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
 import PullToRefresh from '../components/PullToRefresh';
 import { getOfflineQueue, syncOfflineQueue } from '../utils/offlineQueue';
+import { playTapFeedback, playSuccessFeedback, isFeedbackEnabled, setFeedbackEnabled } from '../utils/feedback';
 
 const getIstMonthValue = (value = new Date()) => {
   try {
@@ -299,6 +300,7 @@ const WorkerDashboard = () => {
   const machineNo = user?.machineNumber || '—';
 
   const handleApkTabChange = (nextTab) => {
+    playTapFeedback();
     setApkTab(nextTab);
     if (nextTab === 'history' && !fullHistoryLoaded && !loadingFullHistory) {
       fetchHistory('all');

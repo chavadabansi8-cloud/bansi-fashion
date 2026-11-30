@@ -43,6 +43,7 @@ import { calculateDesignBonus } from '../utils/bonusCalculator';
 import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
 import PullToRefresh from '../components/PullToRefresh';
+import { playTapFeedback, playSuccessFeedback } from '../utils/feedback';
 
 const getIstDateValue = (value = new Date()) => {
   try {
@@ -941,12 +942,47 @@ const AdminDashboard = () => {
               <button
                 type="button"
                 className="myntra-sync-pill"
-                onClick={() => fetchAllEntries(false)}
+                onClick={() => {
+                  playTapFeedback();
+                  fetchAllEntries(false);
+                }}
                 title="Sync latest data"
               >
                 <RefreshCw size={14} className={isSyncing ? 'spin' : ''} />
                 <span>Sync</span>
               </button>
+            </div>
+
+            {/* Live Machine Status Strip (M-1 to M-4 Today) */}
+            <div className="myntra-machine-strip">
+              {['1', '2', '3', '4'].map(mNo => {
+                const mEntries = allEntries.filter(
+                  e => e.date === todayIso && String(e.machineNumber || '1') === mNo
+                );
+                const totalStitches = mEntries.reduce((s, e) => s + (Number(e.machineStitch) || 0), 0);
+                const activeWorker = mEntries[0]?.workerName?.split(' ')[0] || 'Idle';
+                const isRunning = mEntries.length > 0;
+                return (
+                  <div
+                    key={mNo}
+                    className={`myntra-machine-card ${isRunning ? 'running' : ''}`}
+                    onClick={() => {
+                      playTapFeedback();
+                      setSearchTerm(mNo);
+                      handleTabChange('today');
+                    }}
+                  >
+                    <div className="myntra-machine-top">
+                      <span>⚙️ M-{mNo}</span>
+                      <span className={`myntra-machine-dot ${isRunning ? 'on' : ''}`} />
+                    </div>
+                    <div className="myntra-machine-worker">{activeWorker}</div>
+                    <div className="myntra-machine-stitch">
+                      {totalStitches > 0 ? `${Math.round(totalStitches / 1000)}k st` : `${mEntries.length} shift`}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {/* Myntra-Style Circular/Squircle Category Story Strip */}
@@ -964,7 +1000,10 @@ const AdminDashboard = () => {
                   key={cat.id}
                   type="button"
                   className={`myntra-story-item ${activeTab === cat.id || (cat.id === 'all' && activeTab === 'today') ? 'active' : ''}`}
-                  onClick={() => handleTabChange(cat.id)}
+                  onClick={() => {
+                    playTapFeedback();
+                    handleTabChange(cat.id);
+                  }}
                 >
                   <div className="myntra-story-ring">
                     <span className="myntra-story-emoji">{cat.icon}</span>

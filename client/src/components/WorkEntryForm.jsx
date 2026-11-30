@@ -89,6 +89,7 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
   const handleImage1Upload = (e) => {
     processImageFile(e.target.files[0], (dataUrl) => {
       setForm(prev => ({ ...prev, proofImage: dataUrl }));
+      playTapFeedback();
       toast.success('📸 Photo 1 (Design Stitch Proof) attached!');
     });
   };
@@ -96,6 +97,7 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
   const handleImage2Upload = (e) => {
     processImageFile(e.target.files[0], (dataUrl) => {
       setForm(prev => ({ ...prev, proofImage2: dataUrl }));
+      playTapFeedback();
       toast.success('📸 Photo 2 (Frame / Reading Proof) attached!');
     });
   };
@@ -122,6 +124,7 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
     e.preventDefault();
 
     if (!form.proofImage || !form.proofImage2) {
+      playErrorFeedback();
       toast.error('⚠️ Please upload BOTH photos (Photo 1 for Design Stitch and Photo 2 for Frame / Reading proof)!');
       return;
     }
@@ -160,6 +163,7 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
         workerName: user?.name || 'Worker',
         workerId: user?.workerId || ''
       });
+      playSuccessFeedback();
       toast.success('📴 Offline saved! Will auto-submit when internet returns.');
       resetFormFields();
       if (onEntryAdded) onEntryAdded(queued);
@@ -174,6 +178,7 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
         timeout: 20000
       });
 
+      playSuccessFeedback();
       toast.success('Work entry submitted successfully!');
       resetFormFields();
       if (onEntryAdded) onEntryAdded(res.data.entry);
