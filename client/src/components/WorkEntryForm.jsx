@@ -26,7 +26,7 @@ const WorkEntryForm = ({ onEntryAdded, isModal = false, onCloseModal }) => {
     machineNumber: user?.machineNumber || '1',
     designNumber: '',
     designStitch: '',
-    frame: '',    machineStitch: '',
+    frame: '', machineStitch: '',
     workerCount: '1',
     isExtraWork: false,
     extraPay: '',
