@@ -939,21 +939,45 @@ const AdminDashboard = () => {
                 <div className="myntra-banner-title">Admin Control Center</div>
                 <div className="myntra-banner-sub">📅 {todayFormatted}</div>
               </div>
-              <button
-                type="button"
-                className="myntra-sync-pill"
-                onClick={() => {
-                  playTapFeedback();
-                  fetchAllEntries(false);
-                }}
-                title="Sync latest data"
-              >
-                <RefreshCw size={14} className={isSyncing ? 'spin' : ''} />
-                <span>Sync</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  className="myntra-sync-pill"
+                  style={{ background: '#10b981', boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)', padding: '0.42rem 0.7rem' }}
+                  onClick={() => {
+                    playTapFeedback();
+                    const todayList = allEntries.filter(e => e.date === todayIso);
+                    const totalTodayBonus = todayList.reduce((s, e) => s + calculateDesignBonus({
+                      designStitch: e.designStitch,
+                      machineStitch: e.machineStitch,
+                      frame: e.frame,
+                      workerCount: e.workerCount
+                    }) + (Number(e.extraPay) || 0), 0);
+                    const totalTodayStitch = todayList.reduce((s, e) => s + (Number(e.machineStitch) || 0), 0);
+                    const summaryText = `🏭 *Bansi Fashion — Daily Factory Summary*\n📅 *Date:* ${todayFormatted}\n📋 *Today's Entries:* ${todayList.length}\n🧵 *Total Stitches:* ${totalTodayStitch.toLocaleString('en-IN')}\n🎁 *Today's Bonus:* ₹${Math.round(totalTodayBonus).toLocaleString('en-IN')}\n👷 *Active Workers:* ${new Set(todayList.map(e => e.workerId)).size}`;
+                    window.open(`https://wa.me/?text=${encodeURIComponent(summaryText)}`, '_blank');
+                  }}
+                  title="Share Today's Summary on WhatsApp"
+                >
+                  <span>📲</span>
+                </button>
+                <button
+                  type="button"
+                  className="myntra-sync-pill"
+                  onClick={() => {
+                    playTapFeedback();
+                    fetchAllEntries(false);
+                  }}
+                  title="Sync latest data"
+                >
+                  <RefreshCw size={14} className={isSyncing ? 'spin' : ''} />
+                  <span>Sync</span>
+                </button>
+              </div>
             </div>
 
-            {/* Live Machine Status Strip (M-1 to M-4 Today) */}
+            {/* Live Machine Status Strip (M-1 to M-4 Today — shown on main Entries/Filters view) */}
+            {['today', 'all', 'filters'].includes(activeTab) && (
             <div className="myntra-machine-strip">
               {['1', '2', '3', '4'].map(mNo => {
                 const mEntries = allEntries.filter(
@@ -962,13 +986,15 @@ const AdminDashboard = () => {
                 const totalStitches = mEntries.reduce((s, e) => s + (Number(e.machineStitch) || 0), 0);
                 const activeWorker = mEntries[0]?.workerName?.split(' ')[0] || 'Idle';
                 const isRunning = mEntries.length > 0;
+                const isSelected = searchTerm === mNo;
                 return (
                   <div
                     key={mNo}
                     className={`myntra-machine-card ${isRunning ? 'running' : ''}`}
+                    style={isSelected ? { borderColor: '#ff3f6c', boxShadow: '0 0 0 2px rgba(255,63,108,0.22)' } : undefined}
                     onClick={() => {
                       playTapFeedback();
-                      setSearchTerm(mNo);
+                      setSearchTerm(prev => (prev === mNo ? '' : mNo));
                       handleTabChange('today');
                     }}
                   >
@@ -984,6 +1010,7 @@ const AdminDashboard = () => {
                 );
               })}
             </div>
+            )}
 
             {/* Myntra-Style Circular/Squircle Category Story Strip */}
             <div className="myntra-story-strip">
@@ -1030,7 +1057,8 @@ const AdminDashboard = () => {
           </div>
         )}
 
-        {/* Stats Grid */}
+        {/* Stats Grid (Full on Website; focused on main Entries view in APK) */}
+        {(!isApkWebView() || ['today', 'all', 'filters'].includes(activeTab)) && (
         <div className="stats-grid">
           <div
             className="stat-card stat-card-1"
@@ -1108,6 +1136,7 @@ const AdminDashboard = () => {
             </div>
           </div>
         </div>
+        )}
 
         <div id="entries-view-anchor" style={{ scrollMarginTop: '1rem' }} />
 
@@ -1497,7 +1526,7 @@ const AdminDashboard = () => {
               <div className="empty-state-sub">Click "Add / Update Worker" above to register a new worker.</div>
             </div>
           ) : (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.25rem' }}>
+            <div className="registered-workers-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '1rem' }}>
               {registeredWorkersList.map(worker => (
                 <div key={worker.workerId} className="worker-group-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
                   <div>
@@ -2444,6 +2473,7 @@ const AdminDashboard = () => {
             type="button"
             className={`apk-nav-item ${activeTab === 'all' || activeTab === 'today' ? 'active' : ''}`}
             onClick={() => {
+              playTapFeedback();
               handleTabChange('all');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -2456,6 +2486,7 @@ const AdminDashboard = () => {
             type="button"
             className={`apk-nav-item ${activeTab === 'reports' ? 'active' : ''}`}
             onClick={() => {
+              playTapFeedback();
               handleTabChange('reports');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -2468,6 +2499,7 @@ const AdminDashboard = () => {
             type="button"
             className={`apk-nav-fab ${activeTab === 'analytics' ? 'active' : ''}`}
             onClick={() => {
+              playTapFeedback();
               handleTabChange('analytics');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -2483,6 +2515,7 @@ const AdminDashboard = () => {
             type="button"
             className={`apk-nav-item ${activeTab === 'upad' ? 'active' : ''}`}
             onClick={() => {
+              playTapFeedback();
               handleTabChange('upad');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -2495,6 +2528,7 @@ const AdminDashboard = () => {
             type="button"
             className={`apk-nav-item ${activeTab === 'workers' ? 'active' : ''}`}
             onClick={() => {
+              playTapFeedback();
               handleTabChange('workers');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
