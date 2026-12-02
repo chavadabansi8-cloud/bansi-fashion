@@ -224,6 +224,20 @@ const Navbar = ({
                 </button>
 
                 <button
+                  className={`overlay-link-btn ${activeTab === 'stock' ? 'active' : ''}`}
+                  onClick={() => handleSelectTab('stock')}
+                >
+                  <Package size={20} /> Stock & Rupees
+                </button>
+
+                <button
+                  className={`overlay-link-btn ${activeTab === 'hisab' ? 'active' : ''}`}
+                  onClick={() => handleSelectTab('hisab')}
+                >
+                  <Calendar size={20} /> 1-Year Hisab
+                </button>
+
+                <button
                   className={`overlay-link-btn ${activeTab === 'workers' ? 'active' : ''}`}
                   onClick={() => handleSelectTab('workers')}
                 >

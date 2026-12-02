@@ -38,6 +38,8 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/work', require('./routes/work'));
 app.use('/api/advance', require('./routes/advance'));
 app.use('/api/payslip', require('./routes/payslip'));
+app.use('/api/stock', require('./routes/stock'));
+app.use('/api/hisab', require('./routes/hisab'));
 
 // Health check
 app.get('/api/health', (req, res) => {
