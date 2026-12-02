@@ -57,6 +57,7 @@ const getIstMonthValue = (value = new Date()) => getIstDateValue(value).slice(0,
 
 const AdminDashboard = () => {
   const { token } = useAuth();
+  const [quickSelectedWorkerId, setQuickSelectedWorkerId] = useState('');
 
   // Full history of all entries across all months for complete admin analytics and reporting
   const [allEntries, setAllEntries] = useState(() => {
@@ -1515,15 +1516,15 @@ const AdminDashboard = () => {
         ) : activeTab === 'analytics' ? (
           <AnalyticsCharts entries={allEntries} workers={workers} />
         ) : activeTab === 'payslips' ? (
-          <PayslipGenerator workers={workers} entries={allEntries} advances={advances} />
+          <PayslipGenerator workers={workers} entries={allEntries} advances={advances} initialWorkerId={quickSelectedWorkerId} />
         ) : activeTab === 'upad' ? (
-          <AdvancePaymentModal workers={workers} onAdvancesChange={fetchAdvances} />
+          <AdvancePaymentModal workers={workers} onAdvancesChange={fetchAdvances} initialWorkerId={quickSelectedWorkerId} />
         ) : activeTab === 'workers' ? (
           registeredWorkersList.length === 0 ? (
             <div className="empty-state">
               <div className="empty-state-icon">👷</div>
               <div className="empty-state-text">No registered workers found</div>
-              <div className="empty-state-sub">Click "Add / Update Worker" above to register a new worker.</div>
+              <div className="empty-state-sub">Workers will appear here automatically after they register.</div>
             </div>
           ) : (
             <div className="registered-workers-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(270px, 1fr))', gap: '1rem' }}>
@@ -1613,7 +1614,64 @@ const AdminDashboard = () => {
                     </div>
                   </div>
 
-                  <div style={{ paddingTop: '0.75rem', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  {/* 1-Tap Quick Actions for Admin (Call, WhatsApp, Upad, Salary) */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.4rem', marginTop: '0.65rem', paddingTop: '0.65rem', borderTop: '1px dashed var(--border)' }}>
+                    <a
+                      href={worker.phone ? `tel:${worker.phone}` : undefined}
+                      onClick={(e) => {
+                        if (!worker.phone) {
+                          e.preventDefault();
+                          toast.error('Phone number not added');
+                        } else {
+                          playTapFeedback();
+                        }
+                      }}
+                      style={{ textDecoration: 'none', textAlign: 'center', background: '#f0fdf4', color: '#15803d', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '0.38rem 0.25rem', fontSize: '0.72rem', fontWeight: 800 }}
+                    >
+                      📞 Call
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const phone = String(worker.phone || '').replace(/\D/g, '');
+                        if (!phone) {
+                          toast.error('Phone number not added');
+                          return;
+                        }
+                        playTapFeedback();
+                        window.open(`https://wa.me/${phone.length === 10 ? `91${phone}` : phone}`, '_blank');
+                      }}
+                      style={{ background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0', borderRadius: '8px', padding: '0.38rem 0.25rem', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer' }}
+                    >
+                      💬 Chat
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTapFeedback();
+                        setQuickSelectedWorkerId(worker.workerId);
+                        handleTabChange('upad');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      style={{ background: '#fff1f2', color: '#be123c', border: '1px solid #fecdd3', borderRadius: '8px', padding: '0.38rem 0.25rem', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer' }}
+                    >
+                      💰 Upad
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTapFeedback();
+                        setQuickSelectedWorkerId(worker.workerId);
+                        handleTabChange('payslips');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      style={{ background: '#eef2ff', color: '#4338ca', border: '1px solid #c7d2fe', borderRadius: '8px', padding: '0.38rem 0.25rem', fontSize: '0.72rem', fontWeight: 800, cursor: 'pointer' }}
+                    >
+                      🧾 Salary
+                    </button>
+                  </div>
+
+                  <div style={{ paddingTop: '0.75rem', marginTop: '0.65rem', borderTop: '1px solid var(--border-light)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 600 }}>
                       <FileText size={13} style={{ verticalAlign: 'middle' }} /> {worker.totalEntries} Work Entries
                     </span>

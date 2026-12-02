@@ -8,9 +8,9 @@ import { API } from '../config/api';
 import { isApkWebView } from '../utils/platform';
 import { savePdfBlob, sharePdfBlob } from '../utils/pdfHelper';
 
-const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances = null }) => {
+const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances = null, initialWorkerId = '' }) => {
   const { token } = useAuth();
-  const [selectedWorkerId, setSelectedWorkerId] = useState(workers[0]?.workerId || '');
+  const [selectedWorkerId, setSelectedWorkerId] = useState(initialWorkerId || workers[0]?.workerId || '');
   const [filterMode, setFilterMode] = useState('month'); // 'month' or 'date'
   const [selectedMonth, setSelectedMonth] = useState(new Date().toISOString().slice(0, 7)); // YYYY-MM
   const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split('T')[0]); // YYYY-MM-DD
@@ -47,6 +47,12 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
       fetchAdvances();
     }
   }, []);
+
+  useEffect(() => {
+    if (initialWorkerId) {
+      setSelectedWorkerId(initialWorkerId);
+    }
+  }, [initialWorkerId]);
 
   useEffect(() => {
     if (propAdvances) {

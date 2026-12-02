@@ -15,9 +15,9 @@ const getIstDateValue = (value = new Date()) => {
   }
 };
 
-const AdvancePaymentModal = ({ workers = [], onAdvancesChange = null }) => {
+const AdvancePaymentModal = ({ workers = [], onAdvancesChange = null, initialWorkerId = '' }) => {
   const { token } = useAuth();
-  const [selectedWorkerId, setSelectedWorkerId] = useState(workers[0]?.workerId || '');
+  const [selectedWorkerId, setSelectedWorkerId] = useState(initialWorkerId || workers[0]?.workerId || '');
   const [advances, setAdvances] = useState([]);
   const [loading, setLoading] = useState(false);
 
@@ -44,10 +44,12 @@ const AdvancePaymentModal = ({ workers = [], onAdvancesChange = null }) => {
   }, []);
 
   useEffect(() => {
-    if (workers.length > 0 && !selectedWorkerId) {
+    if (initialWorkerId) {
+      setSelectedWorkerId(initialWorkerId);
+    } else if (workers.length > 0 && !selectedWorkerId) {
       setSelectedWorkerId(workers[0].workerId);
     }
-  }, [workers]);
+  }, [workers, initialWorkerId]);
 
   const handleAddAdvance = async (e) => {
     e.preventDefault();
