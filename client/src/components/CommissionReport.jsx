@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useRef } from 'react';
-import { Calendar, Download, Printer, FileSpreadsheet, FileText, FileCode, MessageCircle } from 'lucide-react';
+import { Calendar, Download, Printer, FileSpreadsheet, FileText, FileCode } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { calculateDesignBonus } from '../utils/bonusCalculator';
-import { savePdfBlob, sharePdfBlob } from '../utils/pdfHelper';
+import { savePdfBlob } from '../utils/pdfHelper';
 
 const CommissionReport = ({ entries = [], workers = [] }) => {
   // Dynamic Date State - Defaults to current month
@@ -502,45 +502,6 @@ const CommissionReport = ({ entries = [], workers = [] }) => {
     }
   };
 
-  const handleSharePDF = async () => {
-    if (dailyCommissionRows.length === 0) {
-      toast.error('No data available to share');
-      return;
-    }
-
-    setShowExportDropdown(false);
-    const toastId = toast.loading('Generating Production Report PDF...');
-    const element = document.querySelector('.report-tables-wrapper');
-    if (!element) {
-      toast.dismiss(toastId);
-      return;
-    }
-
-    try {
-      const filename = `Machine_Production_Report_${fromDate}_to_${toDate}.pdf`;
-      const opt = {
-        margin:       [0.25, 0.25, 0.25, 0.25],
-        filename:     filename,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
-        jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
-      };
-      const html2pdf = (await import('html2pdf.js')).default;
-      const pdfBlob = await html2pdf().set(opt).from(element).output('blob');
-      toast.dismiss(toastId);
-      await sharePdfBlob({
-        pdfBlob,
-        filename,
-        title: `Bansi Fashion Report (${fromDate} to ${toDate})`,
-        text: `📊 *Bansi Fashion — Production Report*\n📅 Period: ${fromDate} to ${toDate}\n📄 Attached PDF Report.`
-      });
-      toast.success('Report PDF ready to send!');
-    } catch (err) {
-      console.error('PDF share error:', err);
-      toast.error('Failed to share PDF', { id: toastId });
-    }
-  };
-
   const handlePrintPDF = () => {
     window.print();
     setShowExportDropdown(false);
@@ -675,9 +636,6 @@ const CommissionReport = ({ entries = [], workers = [] }) => {
               <div className="download-menu-popover">
                 <button className="menu-item" onClick={handleExportPDF} title="Download PDF File">
                   <FileText size={18} color="#dc2626" /> Download PDF
-                </button>
-                <button className="menu-item" onClick={handleSharePDF} title="Send PDF on WhatsApp">
-                  <MessageCircle size={18} color="#16a34a" /> Send PDF (WhatsApp)
                 </button>
                 <button className="menu-item" onClick={handleExportExcel} title="Export to CSV / Excel">
                   <FileSpreadsheet size={18} color="#16a34a" /> Excel (CSV)
