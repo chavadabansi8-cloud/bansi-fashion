@@ -266,10 +266,25 @@ const PayslipGenerator = ({ workers = [], entries = [], advances: propAdvances =
     const cleanWorkerName = (selectedWorker.name || 'Worker').replace(/[^a-zA-Z0-9_-]/g, '_');
     const filename = `Salary_Bill_${cleanWorkerName}_${filterMode === 'date' ? selectedDate : selectedMonth}.pdf`;
     const opt = {
-      margin:       [0.25, 0.25, 0.25, 0.25],
+      margin:       [0.3, 0.3, 0.3, 0.3],
       filename:     filename,
       image:        { type: 'jpeg', quality: 0.98 },
-      html2canvas:  { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+      html2canvas:  {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        windowWidth: 820,
+        onclone: (doc) => {
+          const card = doc.querySelector('.payslip-paper-card');
+          if (card) {
+            card.style.width = '760px';
+            card.style.maxWidth = '760px';
+            card.style.padding = '24px';
+            card.style.margin = '0 auto';
+          }
+        }
+      },
       jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
     };
 

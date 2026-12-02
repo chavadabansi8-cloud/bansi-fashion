@@ -28,10 +28,11 @@ export const savePdfBlob = async (pdfBlob, filename) => {
 export const sharePdfBlob = async ({ pdfBlob, filename, title, text, fallbackPhone = '' }) => {
   if (!pdfBlob) return false;
 
-  // 1. Native Android APK WebView Bridge -> attaches real .pdf file to WhatsApp / Share Sheet
+  // 1. Native Android APK WebView Bridge -> attaches real .pdf file directly to Worker's WhatsApp chat
   if (typeof window !== 'undefined' && window.AndroidPDF?.sharePdf) {
     const base64 = await blobToBase64(pdfBlob);
-    const shared = window.AndroidPDF.sharePdf(base64, filename, text || '');
+    const cleanPhone = String(fallbackPhone || '').replace(/\D/g, '');
+    const shared = window.AndroidPDF.sharePdf(base64, filename, text || '', cleanPhone);
     if (shared) return true;
   }
 

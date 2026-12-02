@@ -204,10 +204,10 @@ const AdvancePaymentModal = ({ workers = [], onAdvancesChange = null }) => {
     try {
       const html2pdf = (await import('html2pdf.js')).default;
       const opt = {
-        margin: [0.25, 0.25, 0.25, 0.25],
+        margin: [0.3, 0.3, 0.3, 0.3],
         filename,
         image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff' },
+        html2canvas: { scale: 2, useCORS: true, logging: false, backgroundColor: '#ffffff', windowWidth: 820 },
         jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
       };
       const pdfBlob = await html2pdf().set(opt).from(wrapper).output('blob');

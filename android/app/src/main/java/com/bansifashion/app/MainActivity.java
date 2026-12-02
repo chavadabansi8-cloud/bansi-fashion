@@ -53,7 +53,7 @@ public class MainActivity extends BridgeActivity {
         }
 
         @JavascriptInterface
-        public boolean sharePdf(String base64Data, String filename, String messageText) {
+        public boolean sharePdf(String base64Data, String filename, String messageText, String phoneNumber) {
             try {
                 byte[] pdfBytes = decodeBase64Pdf(base64Data);
                 String safeName = (filename != null && filename.endsWith(".pdf"))
@@ -70,6 +70,36 @@ public class MainActivity extends BridgeActivity {
                         getPackageName() + ".fileprovider",
                         outFile
                 );
+
+                // Clean phone number -> 91XXXXXXXXXX@s.whatsapp.net
+                String digits = phoneNumber != null ? phoneNumber.replaceAll("[^0-9]", "") : "";
+                String jid = null;
+                if (digits.length() == 10) {
+                    jid = "91" + digits + "@s.whatsapp.net";
+                } else if (digits.length() > 10) {
+                    jid = digits + "@s.whatsapp.net";
+                }
+
+                if (jid != null) {
+                    String[] waPackages = new String[]{"com.whatsapp", "com.whatsapp.w4b"};
+                    for (String pkg : waPackages) {
+                        try {
+                            Intent waIntent = new Intent(Intent.ACTION_SEND);
+                            waIntent.setType("application/pdf");
+                            waIntent.setPackage(pkg);
+                            waIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                            waIntent.putExtra("jid", jid);
+                            if (messageText != null && !messageText.isEmpty()) {
+                                waIntent.putExtra(Intent.EXTRA_TEXT, messageText);
+                            }
+                            waIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(waIntent);
+                            return true;
+                        } catch (Exception ignored) {
+                            // Try next WhatsApp package or fallback to chooser
+                        }
+                    }
+                }
 
                 Intent shareIntent = new Intent(Intent.ACTION_SEND);
                 shareIntent.setType("application/pdf");
