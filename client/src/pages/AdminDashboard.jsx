@@ -8,6 +8,7 @@ import CommissionReport from '../components/CommissionReport';
 import PayslipGenerator from '../components/PayslipGenerator';
 import AnalyticsCharts from '../components/AnalyticsCharts';
 import AdvancePaymentModal from '../components/AdvancePaymentModal';
+import SareeStockManager from '../components/SareeStockManager';
 import ImageModal from '../components/ImageModal';
 import {
   Calendar,
@@ -1022,6 +1023,7 @@ const AdminDashboard = () => {
                 { id: 'analytics', label: 'Analytics', icon: '📈' },
                 { id: 'payslips', label: 'Salary', icon: '🧾' },
                 { id: 'upad', label: 'Upad', icon: '💰' },
+                { id: 'sareeStock', label: 'Saree Stock', icon: '👗' },
                 { id: 'workers', label: 'Workers', icon: '👷', count: workers.length }
               ].map(cat => (
                 <button
@@ -1494,6 +1496,13 @@ const AdminDashboard = () => {
             <DollarSign size={15} /> Upad / Advance Tracker
           </button>
           <button
+            id="tab-admin-saree-stock"
+            className={`tab ${activeTab === 'sareeStock' ? 'active' : ''}`}
+            onClick={() => handleTabChange('sareeStock')}
+          >
+            <Package size={15} /> Saree Stock
+          </button>
+          <button
             id="tab-admin-workers"
             className={`tab ${activeTab === 'workers' ? 'active' : ''}`}
             onClick={() => handleTabChange('workers')}
@@ -1519,6 +1528,8 @@ const AdminDashboard = () => {
           <PayslipGenerator workers={workers} entries={allEntries} advances={advances} initialWorkerId={quickSelectedWorkerId} />
         ) : activeTab === 'upad' ? (
           <AdvancePaymentModal workers={workers} onAdvancesChange={fetchAdvances} initialWorkerId={quickSelectedWorkerId} />
+        ) : activeTab === 'sareeStock' ? (
+          <SareeStockManager />
         ) : activeTab === 'workers' ? (
           registeredWorkersList.length === 0 ? (
             <div className="empty-state">

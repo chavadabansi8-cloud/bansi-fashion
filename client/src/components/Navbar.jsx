@@ -224,6 +224,13 @@ const Navbar = ({
                 </button>
 
                 <button
+                  className={`overlay-link-btn ${activeTab === 'sareeStock' ? 'active' : ''}`}
+                  onClick={() => handleSelectTab('sareeStock')}
+                >
+                  <Package size={20} /> Saree Stock
+                </button>
+
+                <button
                   className={`overlay-link-btn ${activeTab === 'workers' ? 'active' : ''}`}
                   onClick={() => handleSelectTab('workers')}
                 >

@@ -38,6 +38,7 @@ app.use('/api/auth', require('./routes/auth'));
 app.use('/api/work', require('./routes/work'));
 app.use('/api/advance', require('./routes/advance'));
 app.use('/api/payslip', require('./routes/payslip'));
+app.use('/api/saree-stock', require('./routes/sareeStock'));
 
 // Health check
 app.get('/api/health', (req, res) => {
